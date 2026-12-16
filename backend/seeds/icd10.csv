@@ -1,0 +1,118 @@
+code,name_vi,name_en
+A09,Tiêu chảy và viêm dạ dày ruột do nhiễm trùng,Infectious gastroenteritis and colitis
+A15,"Lao hô hấp, có xác nhận vi khuẩn học và mô học","Respiratory tuberculosis, bacteriologically and histologically confirmed"
+A90,Sốt Dengue [sốt xuất huyết cổ điển],Dengue fever [classical dengue]
+A91,Sốt xuất huyết Dengue,Dengue haemorrhagic fever
+B01,Thủy đậu,Varicella [chickenpox]
+B05,Sởi,Measles
+B15,Viêm gan A cấp,Acute hepatitis A
+B18.1,"Viêm gan virus B mạn, không có tác nhân delta",Chronic viral hepatitis B without delta-agent
+B86,Ghẻ,Scabies
+C16,U ác của dạ dày,Malignant neoplasm of stomach
+C22,U ác của gan và đường mật trong gan,Malignant neoplasm of liver and intrahepatic bile ducts
+C34,U ác của phế quản và phổi,Malignant neoplasm of bronchus and lung
+C50,U ác của vú,Malignant neoplasm of breast
+D25,U cơ trơn tử cung,Leiomyoma of uterus
+D50,Thiếu máu do thiếu sắt,Iron deficiency anaemia
+E03,Suy giáp khác,Other hypothyroidism
+E05,Nhiễm độc giáp [cường giáp],Thyrotoxicosis [hyperthyroidism]
+E10,Đái tháo đường phụ thuộc insulin (týp 1),Type 1 diabetes mellitus
+E11,Đái tháo đường không phụ thuộc insulin (týp 2),Type 2 diabetes mellitus
+E11.9,"Đái tháo đường týp 2, không có biến chứng",Type 2 diabetes mellitus without complications
+E66,Béo phì,Obesity
+E78,Rối loạn chuyển hóa lipoprotein và tăng lipid máu khác,Disorders of lipoprotein metabolism and other lipidaemias
+E78.5,"Tăng lipid máu, không đặc hiệu","Hyperlipidaemia, unspecified"
+E79.0,Tăng acid uric máu không có viêm khớp,Hyperuricaemia without signs of inflammatory arthritis
+F32,Giai đoạn trầm cảm,Depressive episode
+F41,Rối loạn lo âu khác,Other anxiety disorders
+F51,Rối loạn giấc ngủ không thực tổn,Nonorganic sleep disorders
+G40,Động kinh,Epilepsy
+G43,Đau nửa đầu (migraine),Migraine
+G44.2,Đau đầu do căng thẳng,Tension-type headache
+G56.0,Hội chứng ống cổ tay,Carpal tunnel syndrome
+H10,Viêm kết mạc,Conjunctivitis
+H25,Đục thủy tinh thể tuổi già,Senile cataract
+H52.1,Cận thị,Myopia
+H65,Viêm tai giữa không nung mủ,Nonsuppurative otitis media
+H66,Viêm tai giữa nung mủ và không đặc hiệu,Suppurative and unspecified otitis media
+I10,Tăng huyết áp vô căn (nguyên phát),Essential (primary) hypertension
+I11,Bệnh tim do tăng huyết áp,Hypertensive heart disease
+I20,Cơn đau thắt ngực,Angina pectoris
+I21,Nhồi máu cơ tim cấp,Acute myocardial infarction
+I25,Bệnh tim thiếu máu cục bộ mạn,Chronic ischaemic heart disease
+I48,Rung nhĩ và cuồng nhĩ,Atrial fibrillation and flutter
+I50,Suy tim,Heart failure
+I63,Nhồi máu não,Cerebral infarction
+I64,"Đột quỵ, không xác định do xuất huyết hay nhồi máu","Stroke, not specified as haemorrhage or infarction"
+I83,Giãn tĩnh mạch chi dưới,Varicose veins of lower extremities
+J00,Viêm mũi họng cấp [cảm thường],Acute nasopharyngitis [common cold]
+J01,Viêm xoang cấp,Acute sinusitis
+J02,Viêm họng cấp,Acute pharyngitis
+J03,Viêm amidan cấp,Acute tonsillitis
+J06,Nhiễm trùng hô hấp trên cấp ở nhiều vị trí và không xác định,Acute upper respiratory infections of multiple and unspecified sites
+J11,"Cúm, virus không được định danh","Influenza, virus not identified"
+J18,"Viêm phổi, tác nhân không xác định","Pneumonia, organism unspecified"
+J20,Viêm phế quản cấp,Acute bronchitis
+J30,Viêm mũi vận mạch và dị ứng,Vasomotor and allergic rhinitis
+J31,"Viêm mũi, viêm mũi họng và viêm họng mạn","Chronic rhinitis, nasopharyngitis and pharyngitis"
+J32,Viêm xoang mạn,Chronic sinusitis
+J44,Bệnh phổi tắc nghẽn mạn tính khác,Other chronic obstructive pulmonary disease
+J45,Hen [suyễn],Asthma
+K02,Sâu răng,Dental caries
+K21,Bệnh trào ngược dạ dày - thực quản,Gastro-oesophageal reflux disease
+K25,Loét dạ dày,Gastric ulcer
+K26,Loét tá tràng,Duodenal ulcer
+K29,Viêm dạ dày và tá tràng,Gastritis and duodenitis
+K30,Khó tiêu chức năng,Functional dyspepsia
+K35,Viêm ruột thừa cấp,Acute appendicitis
+K40,Thoát vị bẹn,Inguinal hernia
+K58,Hội chứng ruột kích thích,Irritable bowel syndrome
+K59.0,Táo bón,Constipation
+K64,Trĩ và huyết khối tĩnh mạch quanh hậu môn,Haemorrhoids and perianal venous thrombosis
+K70,Bệnh gan do rượu,Alcoholic liver disease
+K74,Xơ hóa và xơ gan,Fibrosis and cirrhosis of liver
+K76.0,"Gan nhiễm mỡ, không phân loại nơi khác","Fatty (change of) liver, not elsewhere classified"
+K80,Sỏi mật,Cholelithiasis
+L20,Viêm da cơ địa,Atopic dermatitis
+L23,Viêm da tiếp xúc dị ứng,Allergic contact dermatitis
+L40,Vảy nến,Psoriasis
+L50,Mày đay,Urticaria
+L70,Trứng cá,Acne
+M06,Viêm khớp dạng thấp khác,Other rheumatoid arthritis
+M10,Gút (thống phong),Gout
+M15,Thoái hóa đa khớp,Polyarthrosis
+M17,Thoái hóa khớp gối,Gonarthrosis [arthrosis of knee]
+M47,Thoái hóa cột sống,Spondylosis
+M51,Bệnh đĩa đệm cột sống khác,Other intervertebral disc disorders
+M54.2,Đau vùng cổ,Cervicalgia
+M54.5,Đau thắt lưng,Low back pain
+M79.1,Đau cơ,Myalgia
+M81,Loãng xương không kèm gãy xương bệnh lý,Osteoporosis without pathological fracture
+N10,Viêm thận kẽ - ống thận cấp,Acute tubulo-interstitial nephritis
+N18,Bệnh thận mạn,Chronic kidney disease
+N20,Sỏi thận và niệu quản,Calculus of kidney and ureter
+N30,Viêm bàng quang,Cystitis
+N39.0,"Nhiễm khuẩn đường tiết niệu, vị trí không xác định","Urinary tract infection, site not specified"
+N40,Tăng sản tuyến tiền liệt,Hyperplasia of prostate
+N76,Viêm khác của âm đạo và âm hộ,Other inflammation of vagina and vulva
+N94.6,"Đau bụng kinh, không xác định","Dysmenorrhoea, unspecified"
+O21,Nôn quá mức trong thai kỳ,Excessive vomiting in pregnancy
+R05,Ho,Cough
+R07.4,"Đau ngực, không đặc hiệu","Chest pain, unspecified"
+R10,Đau bụng và vùng chậu,Abdominal and pelvic pain
+R11,Buồn nôn và nôn,Nausea and vomiting
+R42,Chóng mặt và choáng váng,Dizziness and giddiness
+R50,Sốt không rõ nguyên nhân,Fever of other and unknown origin
+R51,Đau đầu,Headache
+R53,Khó chịu và mệt mỏi,Malaise and fatigue
+S52,Gãy xương cẳng tay,Fracture of forearm
+S93.4,Bong gân và căng dây chằng cổ chân,Sprain and strain of ankle
+T78.4,"Dị ứng, không đặc hiệu","Allergy, unspecified"
+T88.7,Tác dụng phụ không đặc hiệu của thuốc,Unspecified adverse effect of drug or medicament
+Z00.0,Khám sức khỏe tổng quát,General medical examination
+Z34,Giám sát thai nghén bình thường,Supervision of normal pregnancy
+Z72.0,Sử dụng thuốc lá,Tobacco use
+Z80.0,Tiền sử gia đình có u ác cơ quan tiêu hóa,Family history of malignant neoplasm of digestive organs
+Z82.4,Tiền sử gia đình có bệnh tim thiếu máu cục bộ và bệnh hệ tuần hoàn khác,Family history of ischaemic heart disease and other diseases of the circulatory system
+Z83.3,Tiền sử gia đình có đái tháo đường,Family history of diabetes mellitus
+Z88.0,Tiền sử dị ứng penicillin,Personal history of allergy to penicillin

@@ -1,0 +1,50 @@
+code,name
+PARA,Paracetamol
+IBU,Ibuprofen
+AMOX,Amoxicillin
+CLAV,Acid clavulanic
+CEFU,Cefuroxim
+CEFI,Cefixim
+AZI,Azithromycin
+CIPRO,Ciprofloxacin
+METRO,Metronidazol
+PENI,Penicillin
+SULFA,Sulfamethoxazol
+OMEP,Omeprazol
+ESOM,Esomeprazol
+DOMP,Domperidon
+ALOH,Nhôm hydroxyd
+MGOH,Magnesi hydroxyd
+AMLO,Amlodipin
+LOSA,Losartan
+ENAL,Enalapril
+BISO,Bisoprolol
+HCTZ,Hydroclorothiazid
+ATOR,Atorvastatin
+ROSU,Rosuvastatin
+METF,Metformin
+GLIC,Gliclazid
+ASPI,Acid acetylsalicylic
+CLOP,Clopidogrel
+SALB,Salbutamol
+BUDE,Budesonid
+CETI,Cetirizin
+LORA,Loratadin
+FEXO,Fexofenadin
+PRED,Prednisolon
+MPRED,Methylprednisolon
+DICLO,Diclofenac
+MELOX,Meloxicam
+ALLO,Allopurinol
+COLCH,Colchicin
+FEFU,Sắt fumarat
+FOLIC,Acid folic
+CACO,Calci carbonat
+VITD3,Colecalciferol (Vitamin D3)
+ORS,Muối bù nước và điện giải (ORS)
+LEVO,Levothyroxin
+AMBRO,Ambroxol
+ACETYL,Acetylcystein
+DEXTRO,Dextromethorphan
+LOPER,Loperamid
+SMEC,Diosmectit

@@ -1,0 +1,33 @@
+internal_code,loinc_code,name,specimen,unit,ref_low,ref_high
+WBC,6690-2,Số lượng bạch cầu (WBC),Máu toàn phần,10^9/L,4.0,10.0
+RBC,789-8,Số lượng hồng cầu (RBC),Máu toàn phần,10^12/L,3.8,5.5
+HGB,718-7,Huyết sắc tố (HGB),Máu toàn phần,g/L,120,160
+HCT,4544-3,Hematocrit (HCT),Máu toàn phần,%,36,48
+PLT,777-3,Số lượng tiểu cầu (PLT),Máu toàn phần,10^9/L,150,400
+MCV,787-2,Thể tích trung bình hồng cầu (MCV),Máu toàn phần,fL,80,100
+NEU,770-8,Tỷ lệ bạch cầu trung tính (NEU%),Máu toàn phần,%,40,75
+LYM,736-9,Tỷ lệ bạch cầu lympho (LYM%),Máu toàn phần,%,20,40
+GLU,14749-6,Glucose máu,Huyết thanh/Huyết tương,mmol/L,3.9,6.4
+HBA1C,4548-4,HbA1c,Máu toàn phần,%,4.0,6.0
+URE,22664-7,Urê máu,Huyết thanh/Huyết tương,mmol/L,2.5,7.5
+CRE,14682-9,Creatinin máu,Huyết thanh/Huyết tương,µmol/L,62,120
+AST,1920-8,AST (GOT),Huyết thanh/Huyết tương,U/L,,40
+ALT,1742-6,ALT (GPT),Huyết thanh/Huyết tương,U/L,,40
+GGT,2324-2,GGT,Huyết thanh/Huyết tương,U/L,,50
+TBIL,14631-6,Bilirubin toàn phần,Huyết thanh/Huyết tương,µmol/L,,17
+CHOL,14647-2,Cholesterol toàn phần,Huyết thanh/Huyết tương,mmol/L,,5.2
+TG,14927-8,Triglycerid,Huyết thanh/Huyết tương,mmol/L,,1.7
+HDL,14646-4,HDL-Cholesterol,Huyết thanh/Huyết tương,mmol/L,1.0,
+LDL,22748-8,LDL-Cholesterol,Huyết thanh/Huyết tương,mmol/L,,3.4
+URIC,14933-6,Acid uric máu,Huyết thanh/Huyết tương,µmol/L,150,420
+NA,2951-2,Natri (Na+),Huyết thanh/Huyết tương,mmol/L,135,145
+K,2823-3,Kali (K+),Huyết thanh/Huyết tương,mmol/L,3.5,5.0
+CL,2075-0,Clo (Cl-),Huyết thanh/Huyết tương,mmol/L,98,106
+CRP,1988-5,CRP,Huyết thanh/Huyết tương,mg/L,,5
+TSH,3016-3,TSH,Huyết thanh/Huyết tương,mIU/L,0.4,4.0
+FT4,14920-3,FT4,Huyết thanh/Huyết tương,pmol/L,12,22
+INR,6301-6,INR,Huyết tương nghèo tiểu cầu,,0.8,1.2
+UPH,5803-2,pH nước tiểu,Nước tiểu,,5.0,8.0
+USG,5811-5,Tỷ trọng nước tiểu,Nước tiểu,,1.005,1.030
+UPRO,5804-0,Protein nước tiểu,Nước tiểu,mg/dL,,15
+ULEU,5821-4,Bạch cầu nước tiểu (cặn lắng),Nước tiểu,/HPF,,5

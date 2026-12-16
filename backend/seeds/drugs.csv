@@ -1,0 +1,47 @@
+code,name,strength,form,unit,ingredients
+D001,Paracetamol,500mg,Viên nén,viên,PARA
+D002,Paracetamol,250mg,Thuốc bột sủi,gói,PARA
+D003,Ibuprofen,400mg,Viên nén bao phim,viên,IBU
+D004,Amoxicillin,500mg,Viên nang cứng,viên,AMOX
+D005,Amoxicillin + Acid clavulanic,875mg/125mg,Viên nén bao phim,viên,AMOX|CLAV
+D006,Cefuroxim,500mg,Viên nén bao phim,viên,CEFU
+D007,Cefixim,200mg,Viên nang cứng,viên,CEFI
+D008,Azithromycin,500mg,Viên nén bao phim,viên,AZI
+D009,Ciprofloxacin,500mg,Viên nén bao phim,viên,CIPRO
+D010,Metronidazol,250mg,Viên nén,viên,METRO
+D011,Omeprazol,20mg,Viên nang tan trong ruột,viên,OMEP
+D012,Esomeprazol,40mg,Viên nén bao tan trong ruột,viên,ESOM
+D013,Domperidon,10mg,Viên nén,viên,DOMP
+D014,Nhôm hydroxyd + Magnesi hydroxyd,400mg/800mg,Hỗn dịch uống,gói,ALOH|MGOH
+D015,Amlodipin,5mg,Viên nén,viên,AMLO
+D016,Losartan,50mg,Viên nén bao phim,viên,LOSA
+D017,Losartan + Hydroclorothiazid,50mg/12.5mg,Viên nén bao phim,viên,LOSA|HCTZ
+D018,Enalapril,5mg,Viên nén,viên,ENAL
+D019,Bisoprolol,2.5mg,Viên nén bao phim,viên,BISO
+D020,Atorvastatin,20mg,Viên nén bao phim,viên,ATOR
+D021,Rosuvastatin,10mg,Viên nén bao phim,viên,ROSU
+D022,Metformin,850mg,Viên nén bao phim,viên,METF
+D023,Gliclazid,30mg,Viên nén giải phóng có kiểm soát,viên,GLIC
+D024,Acid acetylsalicylic,81mg,Viên nén bao tan trong ruột,viên,ASPI
+D025,Clopidogrel,75mg,Viên nén bao phim,viên,CLOP
+D026,Salbutamol,2mg,Viên nén,viên,SALB
+D027,Salbutamol,100mcg/liều,Bình xịt định liều,bình,SALB
+D028,Budesonid,200mcg/liều,Bình hít định liều,bình,BUDE
+D029,Cetirizin,10mg,Viên nén bao phim,viên,CETI
+D030,Loratadin,10mg,Viên nén,viên,LORA
+D031,Fexofenadin,180mg,Viên nén bao phim,viên,FEXO
+D032,Prednisolon,5mg,Viên nén,viên,PRED
+D033,Methylprednisolon,16mg,Viên nén,viên,MPRED
+D034,Diclofenac,50mg,Viên nén bao tan trong ruột,viên,DICLO
+D035,Meloxicam,7.5mg,Viên nén,viên,MELOX
+D036,Allopurinol,300mg,Viên nén,viên,ALLO
+D037,Colchicin,1mg,Viên nén,viên,COLCH
+D038,Sắt fumarat + Acid folic,162mg/0.75mg,Viên nang mềm,viên,FEFU|FOLIC
+D039,Calci carbonat + Colecalciferol,1250mg/440IU,Viên nén nhai,viên,CACO|VITD3
+D040,Oresol,4.1g,Thuốc bột pha dung dịch uống,gói,ORS
+D041,Levothyroxin,50mcg,Viên nén,viên,LEVO
+D042,Ambroxol,30mg,Viên nén,viên,AMBRO
+D043,Acetylcystein,200mg,Thuốc bột pha uống,gói,ACETYL
+D044,Dextromethorphan,15mg,Viên nén,viên,DEXTRO
+D045,Loperamid,2mg,Viên nang cứng,viên,LOPER
+D046,Diosmectit,3g,Thuốc bột pha hỗn dịch uống,gói,SMEC

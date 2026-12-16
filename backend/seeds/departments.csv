@@ -1,0 +1,8 @@
+code,name,description
+NOI,Khoa Nội tổng quát,"Khám và điều trị bệnh nội khoa người lớn"
+NHI,Khoa Nhi,"Khám và điều trị cho trẻ em dưới 16 tuổi"
+NGOAI,Khoa Ngoại tổng quát,"Khám ngoại khoa, chấn thương chỉnh hình"
+SAN,Khoa Phụ sản,"Khám thai, phụ khoa"
+TIM,Khoa Tim mạch,"Khám và điều trị bệnh tim mạch, tăng huyết áp"
+TMH,Khoa Tai Mũi Họng,"Khám và điều trị bệnh tai mũi họng"
+DL,Khoa Da liễu,"Khám và điều trị bệnh da"

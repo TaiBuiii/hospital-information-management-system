@@ -1,0 +1,100 @@
+import jwt
+import pytest
+
+from app.core.config import settings
+from app.core.rbac import MATRIX, Perm
+from tests.conftest import Api, auth, err, ok
+
+
+def login(client, username, password):
+    return client.post("/api/auth/login", json={"username": username, "password": password})
+
+
+def test_login_and_me(client, make_user):
+    acc = make_user("NURSE", username="nurse_a", password="pass1234")
+    token = ok(login(client, "nurse_a", "pass1234"))
+    assert token["user"]["role"] == "NURSE"
+    assert Perm.VITALS_WRITE in token["user"]["permissions"]
+    me = ok(client.get("/api/auth/me", headers={"Authorization": f"Bearer {token['access_token']}"}))
+    assert me["id"] == acc.id
+    err(login(client, "nurse_a", "wrong"), 401, "INVALID_CREDENTIALS")
+    err(login(client, "nobody", "pass1234"), 401, "INVALID_CREDENTIALS")
+
+
+def test_token_errors(client, make_user):
+    err(client.get("/api/auth/me"), 401, "UNAUTHENTICATED")
+    err(client.get("/api/auth/me", headers={"Authorization": "Bearer garbage"}), 401, "UNAUTHENTICATED")
+    acc = make_user("NURSE")
+    expired = jwt.encode({"sub": str(acc.id), "role": acc.role, "exp": 1}, settings.jwt_secret, algorithm="HS256")
+    err(client.get("/api/auth/me", headers={"Authorization": f"Bearer {expired}"}), 401, "TOKEN_EXPIRED")
+
+
+def test_admin_manages_accounts(as_role, client):
+    admin = as_role("ADMIN")
+    body = {"username": "ktv.lab1", "full_name": "KTV Lab", "role": "PARACLINICAL", "password": "secret123"}
+    err(admin.post("/accounts", body), 422)  # paraclinical staff need a type
+    acc = ok(admin.post("/accounts", {**body, "paraclinical_type": "LAB"}), 201)
+    err(admin.post("/accounts", {**body, "paraclinical_type": "LAB"}), 409, "USERNAME_EXISTS")
+    assert ok(login(client, "ktv.lab1", "secret123"))
+
+    locked = ok(admin.post(f"/accounts/{acc['id']}/lock"))
+    assert locked["status"] == "LOCKED"
+    err(login(client, "ktv.lab1", "secret123"), 401, "ACCOUNT_LOCKED")
+    ok(admin.post(f"/accounts/{acc['id']}/unlock"))
+
+    upd = ok(admin.put(f"/accounts/{acc['id']}", {**body, "paraclinical_type": "IMAGING", "password": "newpass99",
+                                                   "version": locked["version"] + 1}))
+    assert upd["paraclinical_type"] == "IMAGING"
+    err(admin.put(f"/accounts/{acc['id']}", {**body, "paraclinical_type": "LAB", "version": 1}), 409, "STALE_VERSION")
+    assert ok(login(client, "ktv.lab1", "newpass99"))
+
+    err(admin.post(f"/accounts/{admin.user.id}/lock"), 409, "CANNOT_LOCK_SELF")
+    assert ok(admin.get("/accounts", params={"role": "PARACLINICAL"}))["total"] >= 1
+
+    audit = ok(admin.get("/audit", params={"entity": "account", "entity_id": acc["id"]}))
+    assert audit["total"] >= 3
+    assert all("password_hash" not in a["changes"] for a in audit["items"])
+    assert any(a["changes"].get("password") == "changed" for a in audit["items"])
+
+
+def test_locked_user_token_rejected(as_role, db):
+    nurse = as_role("NURSE")
+    nurse.user.status = "LOCKED"
+    db.commit()
+    err(nurse.get("/auth/me"), 401)
+
+
+# Representative endpoint per permission: (method, url, permission)
+GUARDED = [
+    ("get", "/patients", Perm.PATIENT_READ),
+    ("post", "/patients", Perm.PATIENT_WRITE),
+    ("post", "/encounters", Perm.ENCOUNTER_WRITE),
+    ("post", "/encounters/1/start", Perm.ENCOUNTER_START),
+    ("post", "/encounters/1/vitals", Perm.VITALS_WRITE),
+    ("put", "/encounters/1/examination", Perm.CLINICAL_WRITE),
+    ("post", "/encounters/1/prescriptions", Perm.RX_WRITE),
+    ("post", "/encounters/1/orders", Perm.ORDER_WRITE),
+    ("get", "/orders/worklist", Perm.ORDER_RECEIVE),
+    ("put", "/orders/1/lab-result", Perm.RESULT_WRITE),
+    ("post", "/encounters/1/dispositions", Perm.DISPOSITION_WRITE),
+    ("get", "/accounts", Perm.ACCOUNT_MANAGE),
+    ("get", "/audit", Perm.AUDIT_READ),
+    ("get", "/reports/summary", Perm.REPORT_READ),
+    ("get", "/patients/1/statistics", Perm.PATIENT_STATS_READ),
+]
+
+
+@pytest.mark.parametrize("role", list(MATRIX))
+def test_permission_matrix_enforced(role, client, make_user):
+    api = Api(client, make_user(role))
+    for method, url, perm in GUARDED:
+        resp = getattr(api, method)(url, **({"json": {}} if method in ("post", "put") else {}))
+        if perm in MATRIX[role]:
+            assert resp.status_code != 403 or resp.json()["error"]["code"] != "FORBIDDEN", (role, url)
+        else:
+            assert resp.status_code == 403, (role, url, resp.text)
+            assert resp.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_auth_helper_header(make_user):
+    assert auth(make_user("ADMIN"))["Authorization"].startswith("Bearer ")

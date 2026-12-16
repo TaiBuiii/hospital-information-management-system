@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+uploads/
+node_modules/
+dist/
+test-results/
+playwright-report/
+.uploads/
+e2e/screens/
+
+# the capstone report stays on the machine: the repository is public
+docs/*.pdf

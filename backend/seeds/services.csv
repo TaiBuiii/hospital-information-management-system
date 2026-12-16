@@ -1,0 +1,25 @@
+code,name,type,description,loinc
+XN001,Tổng phân tích tế bào máu ngoại vi,LAB,Công thức máu 8 thông số,WBC|RBC|HGB|HCT|PLT|MCV|NEU|LYM
+XN002,Định lượng Glucose máu,LAB,,GLU
+XN003,Định lượng HbA1c,LAB,,HBA1C
+XN004,Chức năng thận (Urê; Creatinin),LAB,,URE|CRE
+XN005,Men gan (AST; ALT; GGT),LAB,,AST|ALT|GGT
+XN006,Bilan lipid máu,LAB,"Cholesterol, Triglycerid, HDL, LDL",CHOL|TG|HDL|LDL
+XN007,Định lượng Acid uric,LAB,,URIC
+XN008,Điện giải đồ (Na; K; Cl),LAB,,NA|K|CL
+XN009,Định lượng CRP,LAB,,CRP
+XN010,Chức năng tuyến giáp (TSH; FT4),LAB,,TSH|FT4
+XN011,Tổng phân tích nước tiểu,LAB,,UPH|USG|UPRO|ULEU
+XN012,Định lượng Bilirubin toàn phần,LAB,,TBIL
+XN013,Đông máu cơ bản (INR),LAB,,INR
+HA001,Chụp X-quang ngực thẳng,IMAGING,,
+HA002,Chụp X-quang cột sống thắt lưng thẳng nghiêng,IMAGING,,
+HA003,Chụp X-quang khớp gối thẳng nghiêng,IMAGING,,
+HA004,Siêu âm ổ bụng tổng quát,IMAGING,,
+HA005,Siêu âm tuyến giáp,IMAGING,,
+HA006,Siêu âm tim Doppler màu,IMAGING,,
+HA007,Siêu âm thai,IMAGING,,
+HA008,Nội soi dạ dày - tá tràng,IMAGING,,
+HA009,Chụp CT sọ não không tiêm thuốc cản quang,IMAGING,,
+HA010,Chụp MRI cột sống thắt lưng,IMAGING,,
+HA011,Điện tâm đồ (ECG),IMAGING,Thăm dò chức năng,
