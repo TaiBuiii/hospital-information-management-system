@@ -14,3 +14,10 @@ e2e/screens/
 
 # the capstone report stays on the machine: the repository is public
 docs/*.pdf
+
+# local copies of deployment secrets
+.env.*
+!.env.example
+
+# Supabase CLI cache
+supabase/.temp/
