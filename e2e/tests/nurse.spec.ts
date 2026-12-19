@@ -14,15 +14,21 @@ test('vital signs: validation, record, edit, filter by date', async ({ app, base
   await row(nurse, seeded.fullName).getByRole('button', { name: 'Đo sinh hiệu' }).click()
   const form = dialog(nurse, 'Đo sinh hiệu')
 
-  await form.getByRole('button', { name: 'Lưu' }).click()
-  await expect(form.getByText(/^Trong khoảng/)).toHaveCount(7)
+  // The first click can land while the dialog is still fading in (seen once on WebKit); clicking again is harmless.
+  await expect(async () => {
+    await form.getByRole('button', { name: 'Lưu' }).click()
+    await expect(form.getByText(/^Trong khoảng/)).toHaveCount(7, { timeout: 2_000 })
+  }).toPass({ timeout: 15_000 })
   for (const [label, value] of LABELS.map((l, i) => [l, ['999', '110', '120', '37', '18', '170', '60'][i]])) {
     await fill(form, label, value)
   }
+  await fill(form, 'SpO2 (%)', '120') // optional, but limited to 50–100 when given
   await form.getByRole('button', { name: 'Lưu' }).click()
   await expect(form.getByText('Trong khoảng 20–250')).toBeVisible()
   await expect(form.getByText('Phải thấp hơn huyết áp tâm thu')).toBeVisible()
+  await expect(form.getByText('Trong khoảng 50–100')).toBeVisible()
   expect(sent).toEqual([])
+  await fill(form, 'SpO2 (%)', '97')
   await fill(form, 'Mạch (l/ph)', '78')
   await fill(form, 'Tâm trương', '70')
   await expect(textbox(form, 'BMI')).toHaveValue('20.8')
@@ -32,6 +38,7 @@ test('vital signs: validation, record, edit, filter by date', async ({ app, base
 
   await row(nurse, seeded.fullName).getByRole('button', { name: 'Mở hồ sơ' }).click()
   await expect(row(nurse, '110/70')).toContainText('20.8')
+  await expect(row(nurse, '110/70')).toContainText('97')
   await row(nurse, '110/70').getByRole('button', { name: 'Sửa' }).click()
   await expect(textbox(form, 'Cân nặng (kg)')).toHaveValue('60')
   await fill(form, 'Cân nặng (kg)', '75.5')

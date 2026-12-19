@@ -9,8 +9,7 @@ from app.core.config import settings
 from tests.conftest import err, ok
 from tests.helpers import VITALS, final_dx, new_patient, ready_for_doctor, register
 
-LINE = {"drug_code": "D001", "dosage": "1 viên", "route": "Uống", "frequency": "2 lần/ngày",
-        "duration_days": 5, "quantity": 10}
+LINE = {"drug_code": "D001", "dosage": "1 viên", "quantity": 10, "instructions": "Uống sau ăn"}
 
 
 @pytest.fixture
@@ -61,21 +60,20 @@ def test_diagnoses_are_found_by_code_and_by_name(visit):
         assert [d["icd10"]["code"] for d in ok(doctor.get(url, params={"q": q}))] == [code], q
 
 
-def test_prescription_needs_a_diagnosis_and_complete_lines(visit):
-    reception, nurse, doctor, enc = visit
+def test_prescription_needs_complete_lines(visit):
+    *_, doctor, enc = visit
     url = f"/encounters/{enc['id']}/prescriptions"
-    err(doctor.post(url, {"items": [LINE]}), 422, "VALIDATION_ERROR")  # no diagnosis chosen
-    elsewhere = ready_for_doctor(reception, nurse, doctor)
-    foreign = final_dx(doctor, elsewhere["id"])
-    err(doctor.post(url, {"diagnosis_id": foreign["id"], "items": [LINE]}), 422, "DIAGNOSIS_NOT_IN_ENCOUNTER")
-
-    dx = final_dx(doctor, enc["id"])
-    body = {"diagnosis_id": dx["id"]}
-    err(doctor.post(url, {**body, "items": []}), 422, "VALIDATION_ERROR")
-    for bad in ({"dosage": ""}, {"route": " "}, {"frequency": ""}, {"duration_days": 0}, {"quantity": -1}):
-        err(doctor.post(url, {**body, "items": [LINE, {**LINE, **bad}]}), 422, "VALIDATION_ERROR")
-    err(doctor.post(url, {**body, "items": [{**LINE, "drug_code": "KHONG-CO"}]}), 404, "NOT_FOUND")
+    err(doctor.post(url, {"items": []}), 422, "VALIDATION_ERROR")
+    for bad in ({"dosage": ""}, {"instructions": " "}, {"duration_days": 0}, {"quantity": -1}, {"quantity": 0}):
+        err(doctor.post(url, {"items": [LINE, {**LINE, **bad}]}), 422, "VALIDATION_ERROR")
+    err(doctor.post(url, {"items": [{k: v for k, v in LINE.items() if k != "instructions"}]}), 422,
+        "VALIDATION_ERROR")  # usage instructions are mandatory
+    err(doctor.post(url, {"items": [{**LINE, "drug_code": "KHONG-CO"}]}), 404, "NOT_FOUND")
     assert ok(doctor.get(url)) == []  # nothing half-saved
+    # route, frequency and duration are optional extras
+    line = ok(doctor.post(url, {"items": [{**LINE, "route": "Uống", "frequency": "2 lần/ngày",
+                                           "duration_days": 5}]}), 201)["items"][0]
+    assert line["route"] == "Uống" and line["duration_days"] == 5 and line["instructions"] == "Uống sau ăn"
 
 
 def test_medication_history_spans_encounters(visit):
@@ -85,9 +83,8 @@ def test_medication_history_spans_encounters(visit):
     ok(nurse.post(f"/encounters/{second['id']}/vitals", VITALS), 201)
     ok(doctor.post(f"/encounters/{second['id']}/start"))
     for encounter_id, drug in ((enc["id"], "D001"), (second["id"], "D002")):
-        dx = final_dx(doctor, encounter_id)
         ok(doctor.post(f"/encounters/{encounter_id}/prescriptions",
-                       {"diagnosis_id": dx["id"], "items": [{**LINE, "drug_code": drug}]}), 201)
+                       {"items": [{**LINE, "drug_code": drug}]}), 201)
     history = ok(doctor.get(f"/patients/{patient_id}/prescriptions"))
     assert {i["drug"]["code"] for rx in history for i in rx["items"]} == {"D001", "D002"}
 

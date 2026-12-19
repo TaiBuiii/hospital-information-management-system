@@ -1,9 +1,9 @@
 /** Administrator: UC45–52 accounts, UC55–58 reports and the audit trail. */
 import {
-  apiAs, choose, dayFromNow, dialog, expect, fill, row, signIn, test, textbox, uniqueName, visit,
+  apiAs, choose, confirmModal, dayFromNow, dialog, expect, fill, row, signIn, test, textbox, uniqueName, visit,
 } from './support.ts'
 
-test('accounts: validation, create, edit, password, lock and unlock', async ({ app }) => {
+test('accounts: validation, create, edit, password, and lock (final)', async ({ app }) => {
   const username = `dd_${uniqueName().toLowerCase()}`
   const admin = await app.login('admin', 'admin123')
   await admin.getByRole('link', { name: 'Tài khoản' }).click()
@@ -52,7 +52,10 @@ test('accounts: validation, create, edit, password, lock and unlock', async ({ a
 
   // locking ends the running session at its next request and blocks signing in
   await row(admin, username).getByRole('button', { name: 'Khóa' }).click()
+  await confirmModal(admin, `Khóa tài khoản ${username}?`)
   await expect(row(admin, username)).toContainText('Đã khóa')
+  // Locked is the final state: no edit, no unlock
+  await expect(row(admin, username).getByRole('button')).toHaveCount(0)
   app.expectError('401 UNAUTHENTICATED', '401 ACCOUNT_LOCKED', '401 INVALID_CREDENTIALS')
   await nurse.getByRole('link', { name: 'Bệnh nhân' }).click()
   await expect(nurse.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
@@ -64,12 +67,8 @@ test('accounts: validation, create, edit, password, lock and unlock', async ({ a
   await enter('matkhau2')
   await expect(nurse.getByText('Tài khoản đã bị khóa')).toBeVisible()
 
-  await row(admin, username).getByRole('button', { name: 'Mở khóa' }).click()
-  await expect(row(admin, username)).toContainText('Hoạt động')
-  await enter('matkhau1') // the old password no longer works
+  await enter('matkhau1') // the password was changed before the account was locked
   await expect(nurse.getByText('Sai tên đăng nhập hoặc mật khẩu')).toBeVisible()
-  await enter('matkhau2')
-  await expect(nurse.getByRole('button', { name: 'Đăng xuất' })).toBeVisible()
 
   // an administrator cannot lock or demote their own account
   await search.fill('admin')

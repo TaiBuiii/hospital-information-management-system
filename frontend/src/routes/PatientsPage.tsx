@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Page, Patient } from '../api/types'
 import { useAuth } from '../auth'
-import { Empty, fmtDate, Loading, PageHeader } from '../components/common'
+import { Empty, fmtDate, Loading, PageHeader, PatientStatusBadge } from '../components/common'
 import { PatientFormModal, RegisterEncounterModal } from '../features/patients'
 
 export default function PatientsPage() {
@@ -63,6 +63,7 @@ export default function PatientsPage() {
                   <Table.Th>{t('patient.cccd')}</Table.Th>
                   <Table.Th>{t('patient.dob')}</Table.Th>
                   <Table.Th>{t('patient.gender')}</Table.Th>
+                  <Table.Th>{t('common.status')}</Table.Th>
                   <Table.Th>{t('patient.phone')}</Table.Th>
                   <Table.Th>{t('patient.insuranceNumber')}</Table.Th>
                   <Table.Th />
@@ -82,10 +83,11 @@ export default function PatientsPage() {
                       {fmtDate(p.dob)} ({p.age})
                     </Table.Td>
                     <Table.Td>{t(`gender.${p.gender}`)}</Table.Td>
+                    <Table.Td><PatientStatusBadge status={p.status} /></Table.Td>
                     <Table.Td>{p.phone ?? '—'}</Table.Td>
                     <Table.Td>{p.insurance_number ?? '—'}</Table.Td>
                     <Table.Td onClick={(e) => e.stopPropagation()}>
-                      {can('ENCOUNTER_WRITE') && (
+                      {can('ENCOUNTER_WRITE') && p.status === 'ALIVE' && (
                         <Button size="xs" variant="light" onClick={() => setRegistering(p)}>
                           {t('patient.register')}
                         </Button>

@@ -87,10 +87,8 @@ def diagnosis(world):
 def prescription(world):
     doctor = world["DOCTOR"]
     enc = _encounter(world)
-    dx = final_dx(doctor, enc["id"])
-    line = {"drug_code": "D001", "dosage": "1 viên", "route": "Uống", "frequency": "2 lần/ngày",
-            "duration_days": 5, "quantity": 10}
-    body = {"diagnosis_id": dx["id"], "items": [line]}
+    line = {"drug_code": "D001", "dosage": "1 viên", "quantity": 10, "instructions": "Uống sau ăn"}
+    body = {"items": [line]}
     rx = ok(doctor.post(f"/encounters/{enc['id']}/prescriptions", body), 201)
     _twice(doctor, f"/prescriptions/{rx['id']}", {**body, "note": "Sau ăn"}, rx["version"])
 

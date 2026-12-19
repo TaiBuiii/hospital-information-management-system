@@ -1,6 +1,7 @@
-import { Badge, Button, Card, Group, Modal, PasswordInput, Select, Stack, Table, TextInput } from '@mantine/core'
+import { Badge, Button, Card, Group, Modal, PasswordInput, Select, Stack, Table, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDebouncedValue } from '@mantine/hooks'
+import { modals } from '@mantine/modals'
 import { IconPlus, IconSearch } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -24,8 +25,7 @@ export default function AccountsPage() {
     queryKey: ['accounts', q, role],
     queryFn: () => api.get<Page<Account>>('/accounts', { q, role, size: 200 }),
   })
-  const toggle = useAction((a: Account) => api.post(`/accounts/${a.id}/${a.status === 'ACTIVE' ? 'lock' : 'unlock'}`),
-    { invalidate: [['accounts']] })
+  const lock = useAction((a: Account) => api.post(`/accounts/${a.id}/lock`), { invalidate: [['accounts']] })
 
   return (
     <>
@@ -73,11 +73,20 @@ export default function AccountsPage() {
                     <Table.Td>{fmtDate(a.created_at)}</Table.Td>
                     <Table.Td>
                       <Group gap="xs" wrap="nowrap">
-                        <Button size="xs" variant="subtle" onClick={() => setEditing(a)}>{t('common.edit')}</Button>
-                        {a.id !== user?.id && (
-                          <Button size="xs" variant="subtle" color={a.status === 'ACTIVE' ? 'red' : 'teal'}
-                            onClick={() => toggle.mutate(a)}>
-                            {a.status === 'ACTIVE' ? t('account.lock') : t('account.unlock')}
+                        {/* Locked is the final state of an account: it can no longer be edited or unlocked */}
+                        {a.status === 'ACTIVE' && (
+                          <Button size="xs" variant="subtle" onClick={() => setEditing(a)}>{t('common.edit')}</Button>
+                        )}
+                        {a.status === 'ACTIVE' && a.id !== user?.id && (
+                          <Button size="xs" variant="subtle" color="red"
+                            onClick={() => modals.openConfirmModal({
+                              title: t('account.lockConfirm', { name: a.username }),
+                              children: <Text size="sm">{t('account.lockWarn')}</Text>,
+                              labels: { confirm: t('common.confirm'), cancel: t('common.cancel') },
+                              confirmProps: { color: 'red' },
+                              onConfirm: () => lock.mutate(a),
+                            })}>
+                            {t('account.lock')}
                           </Button>
                         )}
                       </Group>

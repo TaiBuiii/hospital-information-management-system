@@ -24,6 +24,7 @@ from app.models import (
     Patient,
     Prescription,
     PrescriptionItem,
+    PrescriptionStatus,
     VitalSigns,
 )
 from app.schemas import (
@@ -227,8 +228,8 @@ def medication_history(
 def patient_statistics(patient_id: int, db: DB, _: _user(Perm.PATIENT_STATS_READ)):
     get_or_404(db, Patient, patient_id, "Patient")
     enc_ids = select(Encounter.id).where(Encounter.patient_id == patient_id)
-    count = lambda model: db.scalar(  # noqa: E731
-        select(func.count()).select_from(model).where(model.encounter_id.in_(enc_ids))
+    count = lambda model, *where: db.scalar(  # noqa: E731
+        select(func.count()).select_from(model).where(model.encounter_id.in_(enc_ids), *where)
     )
     vitals = db.scalars(
         select(VitalSigns).where(VitalSigns.encounter_id.in_(enc_ids)).order_by(VitalSigns.measured_at)
@@ -236,6 +237,6 @@ def patient_statistics(patient_id: int, db: DB, _: _user(Perm.PATIENT_STATS_READ
     return {
         "total_encounters": db.scalar(select(func.count()).where(Encounter.patient_id == patient_id)),
         "total_orders": count(ParaclinicalOrder),
-        "total_prescriptions": count(Prescription),
+        "total_prescriptions": count(Prescription, Prescription.status == PrescriptionStatus.ORDERED),
         "vitals": [VitalsOut.model_validate(v) for v in vitals],
     }

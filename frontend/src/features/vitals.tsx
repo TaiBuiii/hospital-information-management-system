@@ -15,9 +15,11 @@ const FIELDS = [
   ['respiratory_rate', 'vitals.respiratoryRate', 5, 80],
   ['height_cm', 'vitals.height', 30, 250],
   ['weight_kg', 'vitals.weight', 1, 400],
+  ['spo2', 'vitals.spo2', 50, 100],
 ] as const
 
 type Values = Record<(typeof FIELDS)[number][0], number | string>
+const OPTIONAL = new Set<string>(['spo2']) // SpO2 may be left empty
 
 export function VitalsModal({ encounterId, vitals, opened, onClose }: {
   encounterId: number
@@ -35,7 +37,8 @@ export function VitalsModal({ encounterId, vitals, opened, onClose }: {
       ...Object.fromEntries(
         FIELDS.map(([k, , min, max]) => [
           k,
-          (v: number | string) => (v === '' || +v < min || +v > max ? t('vitals.range', { min, max }) : null),
+          (v: number | string) =>
+            v === '' ? (OPTIONAL.has(k) ? null : t('vitals.range', { min, max })) : +v < min || +v > max ? t('vitals.range', { min, max }) : null,
         ]),
       ),
       diastolic_bp: (v, all) =>
@@ -52,8 +55,9 @@ export function VitalsModal({ encounterId, vitals, opened, onClose }: {
   const submit = form.onSubmit(async (values) => {
     setBusy(true)
     try {
-      if (vitals) await api.put(`/vitals/${vitals.id}`, { ...values, version: vitals.version })
-      else await api.post(`/encounters/${encounterId}/vitals`, values)
+      const body = { ...values, spo2: values.spo2 === '' ? null : values.spo2 }
+      if (vitals) await api.put(`/vitals/${vitals.id}`, { ...body, version: vitals.version })
+      else await api.post(`/encounters/${encounterId}/vitals`, body)
       notifyOk()
       void qc.invalidateQueries({ queryKey: ['vitals', encounterId] })
       void qc.invalidateQueries({ queryKey: ['encounters'] })
@@ -114,6 +118,7 @@ export function VitalsTable({ rows, onEdit }: { rows: Vitals[]; onEdit?: (v: Vit
             <Table.Th>{t('vitals.respiratoryRate')}</Table.Th>
             <Table.Th>{t('vitals.height')}</Table.Th>
             <Table.Th>{t('vitals.weight')}</Table.Th>
+            <Table.Th>{t('vitals.spo2')}</Table.Th>
             <Table.Th>{t('vitals.bmi')}</Table.Th>
             {onEdit && <Table.Th />}
           </Table.Tr>
@@ -130,6 +135,7 @@ export function VitalsTable({ rows, onEdit }: { rows: Vitals[]; onEdit?: (v: Vit
               <Table.Td>{v.respiratory_rate}</Table.Td>
               <Table.Td>{v.height_cm}</Table.Td>
               <Table.Td>{v.weight_kg}</Table.Td>
+              <Table.Td c={v.spo2 !== null && v.spo2 < 94 ? 'red' : undefined}>{v.spo2 ?? '—'}</Table.Td>
               <Table.Td>
                 <Badge color={bmiColor(v.bmi)} variant="light">
                   {v.bmi}

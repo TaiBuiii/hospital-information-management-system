@@ -58,6 +58,10 @@ cd frontend && npm run lint && npm run check:i18n && npm run build
 cd e2e && npm install && npx playwright install chromium && npm test
 ```
 
+Chạy E2E trên engine khác: `BROWSER=firefox` hoặc `BROWSER=webkit` (cần `npx playwright install firefox webkit`).
+Bộ test case có ghi input/kết quả và tự chụp ảnh cho chương 4 báo cáo nằm ở `e2e/chapter4`
+(`npx playwright test -c chapter4/playwright.config.ts`); ảnh và kết quả được ghi vào `docs/chapter4/`, thư mục này chỉ có ở máy tác giả (không commit).
+
 - `pytest` tạo database riêng tên `<db>_test`, cần database đang chạy.
 - E2E chạy trên stack đang mở (mặc định cổng 8090, đổi bằng `E2E_BASE_URL`) và **ghi thêm dữ liệu** vào đó.
   Muốn chạy trên stack riêng:
@@ -97,7 +101,7 @@ Row Level Security để API công khai của Supabase không đọc được. G
 ```
 backend/    FastAPI + SQLAlchemy + Alembic + PostgreSQL
 frontend/   React + TypeScript + Mantine
-e2e/        Playwright
+e2e/        Playwright (tests/: luồng nghiệp vụ, chapter4/: test case và ảnh cho báo cáo)
 docs/       kế hoạch TASKS.md (file PDF báo cáo đồ án chỉ để ở máy, không commit)
 ```
 

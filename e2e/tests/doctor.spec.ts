@@ -46,13 +46,6 @@ test('examination, diagnoses, orders and prescriptions can be changed and search
   await expect(textbox(doctor, 'Triệu chứng / bệnh sử')).toHaveValue('Đau đầu 2 ngày')
   await expect(textbox(doctor, 'Khám thực thể')).toHaveValue('Tỉnh, tiếp xúc tốt')
 
-  // ----- prescription needs a diagnosis -----
-  await tab('Đơn thuốc')
-  await doctor.getByRole('button', { name: 'Kê đơn' }).click()
-  const rx = dialog(doctor, 'Đơn thuốc')
-  await expect(rx.getByText('Cần thêm chẩn đoán trước khi kê đơn')).toBeVisible()
-  await rx.getByRole('button', { name: 'Hủy' }).click()
-
   // ----- diagnoses -----
   await tab('Chẩn đoán')
   const addDx = async (code: string, primary?: boolean) => {
@@ -119,29 +112,46 @@ test('examination, diagnoses, orders and prescriptions can be changed and search
   // ----- prescriptions -----
   await tab('Đơn thuốc')
   await doctor.getByRole('button', { name: 'Kê đơn' }).click()
-  await expect(textbox(rx, 'Chẩn đoán chỉ định')).toHaveValue(/^I10 /)
-  await fill(rx, 'Số ngày', '')
+  const rx = dialog(doctor, 'Đơn thuốc')
+  await fill(rx, 'Số lượng', '0')
   await rx.getByRole('button', { name: 'Lưu' }).click()
-  await expect(rx.getByText('Bắt buộc nhập')).toBeVisible() // no drug chosen
-  await expect(rx.getByText('Phải lớn hơn 0')).toBeVisible()
+  await expect(rx.getByText('Bắt buộc nhập')).toHaveCount(2) // no drug chosen, no usage instructions
+  await expect(textbox(rx, 'Số lượng')).toHaveValue('1') // the field never keeps less than 1
   await choose(doctor, textbox(rx, 'Thuốc'), /Amlodipin/, 'amlo')
-  await fill(rx, 'Số ngày', '30')
+  await fill(rx, 'Số ngày (không bắt buộc)', '30') // route, frequency and days are optional
   await fill(rx, 'Số lượng', '30')
-  await rx.getByPlaceholder('Hướng dẫn').fill('Uống buổi sáng')
+  await fill(rx, 'Hướng dẫn sử dụng', 'Uống buổi sáng')
   await rx.getByRole('button', { name: 'Lưu' }).click()
   await expect(rx).toBeHidden()
   await expect(row(doctor, 'Amlodipin')).toContainText('30 ')
 
   await doctor.getByRole('button', { name: 'Sửa' }).click()
   await expect(textbox(rx, 'Thuốc')).toHaveValue(/^Amlodipin/)
-  await expect(rx.getByPlaceholder('Hướng dẫn')).toHaveValue('Uống buổi sáng')
+  await expect(textbox(rx, 'Hướng dẫn sử dụng')).toHaveValue('Uống buổi sáng')
   await fill(rx, 'Số lượng', '60')
   await rx.getByRole('button', { name: 'Thêm thuốc' }).click()
   await choose(doctor, textbox(rx, 'Thuốc').nth(1), /Paracetamol 500mg/, 'para')
+  await textbox(rx, 'Hướng dẫn sử dụng').nth(1).fill('Uống khi sốt')
   await rx.getByRole('button', { name: 'Lưu' }).click()
   await expect(rx).toBeHidden()
   await expect(row(doctor, 'Amlodipin')).toContainText('60 ')
   await expect(row(doctor, 'Paracetamol')).toBeVisible()
+
+  // a prescription can be cancelled: it stays in the record, marked as cancelled, and can no longer be changed
+  await doctor.getByRole('button', { name: 'Kê đơn' }).click()
+  await choose(doctor, textbox(rx, 'Thuốc'), /Cetirizin/, 'ceti')
+  await fill(rx, 'Hướng dẫn sử dụng', 'Uống buổi tối')
+  await rx.getByRole('button', { name: 'Lưu' }).click()
+  await expect(rx).toBeHidden()
+  const second = doctor.getByTestId('rx-ORDERED').filter({ hasText: 'Cetirizin' })
+  await second.getByRole('button', { name: 'Hủy' }).click()
+  await confirmModal(doctor, 'Hủy đơn thuốc này?')
+  const cancelled = doctor.getByTestId('rx-CANCELLED')
+  await expect(cancelled).toHaveCount(1)
+  await expect(cancelled).toContainText('Cetirizin')
+  await expect(cancelled).toContainText('Đã hủy')
+  await expect(cancelled.getByRole('button')).toHaveCount(0)
+  await expect(doctor.getByTestId('rx-ORDERED')).toHaveCount(1)
 
   const drug = doctor.getByPlaceholder('Tìm theo tên thuốc')
   await drug.fill('khongco')
@@ -260,4 +270,28 @@ test('a patient who is only registered cannot be examined yet', async ({ app, ba
   await doctor.getByRole('button', { name: 'Bắt đầu khám' }).click()
   await expect(doctor.getByText('Đang khám')).toBeVisible()
   await expect(doctor.getByRole('button', { name: 'Thêm chẩn đoán' })).toBeVisible()
+})
+
+test('a death disposition makes the patient deceased and closes the door to new visits', async ({ app, baseURL }) => {
+  const seeded = await visit(baseURL!, 'IN_PROGRESS')
+  const api = await apiAs(baseURL!, 'bsnoi')
+  const url = `/encounters/${seeded.encounter.id}`
+  await api.post(`${url}/diagnoses`, { icd10_code: 'J00', type: 'FINAL', is_primary: true })
+
+  const doctor = await app.login('bsnoi')
+  await doctor.goto(url)
+  await doctor.getByRole('tab', { name: 'Hướng xử trí' }).click()
+  await doctor.getByRole('checkbox', { name: 'Tử vong' }).check()
+  await doctor.getByRole('button', { name: 'Xác nhận xử trí và kết thúc lượt khám' }).click()
+  await confirmModal(doctor, 'Xác nhận xử trí và kết thúc lượt khám')
+  await expect(doctor.getByText(/Hồ sơ đã hoàn tất và bị khóa/)).toBeVisible()
+
+  // Alive -> Deceased is shown on the patient file, which offers no new visit any more
+  await doctor.getByRole('link', { name: /^BN\d+/ }).click()
+  await expect(doctor.getByTestId('patient-status').first()).toHaveText('Đã tử vong')
+
+  const reception = await app.login('letan')
+  await reception.getByTestId('patient-search').fill(seeded.name)
+  await expect(row(reception, seeded.fullName)).toContainText('Đã tử vong')
+  await expect(row(reception, seeded.fullName).getByRole('button', { name: 'Đăng ký khám' })).toHaveCount(0)
 })

@@ -9,10 +9,9 @@ def test_record_hides_what_the_role_may_not_read(as_role):
     enc = ready_for_doctor(reception, nurse, doctor)
     pid = enc["patient"]["id"]
     ok(doctor.post(f"/encounters/{enc['id']}/orders", {"service_codes": ["XN002"]}), 201)
-    dx = final_dx(doctor, enc["id"])
-    line = {"drug_code": "D001", "dosage": "1 viên", "route": "Uống", "frequency": "2 lần/ngày",
-            "duration_days": 5, "quantity": 10}
-    ok(doctor.post(f"/encounters/{enc['id']}/prescriptions", {"diagnosis_id": dx["id"], "items": [line]}), 201)
+    final_dx(doctor, enc["id"])
+    line = {"drug_code": "D001", "dosage": "1 viên", "quantity": 10, "instructions": "Uống sau ăn"}
+    ok(doctor.post(f"/encounters/{enc['id']}/prescriptions", {"items": [line]}), 201)
     ok(doctor.post(f"/orders/{ok(doctor.get(f'/encounters/{enc['id']}/orders'))[0]['id']}/cancel"))
     ok(doctor.post(f"/encounters/{enc['id']}/dispositions", {"items": [{"type": "ADMISSION"}]}), 201)
 

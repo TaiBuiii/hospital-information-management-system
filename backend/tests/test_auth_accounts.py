@@ -40,19 +40,29 @@ def test_admin_manages_accounts(as_role, client):
     locked = ok(admin.post(f"/accounts/{acc['id']}/lock"))
     assert locked["status"] == "LOCKED"
     err(login(client, "ktv.lab1", "secret123"), 401, "ACCOUNT_LOCKED")
-    ok(admin.post(f"/accounts/{acc['id']}/unlock"))
+    assert ok(admin.post(f"/accounts/{acc['id']}/lock"))["version"] == locked["version"]  # idempotent
+    # Locked is a final state: no unlock route and no more updates
+    assert admin.post(f"/accounts/{acc['id']}/unlock").status_code in (404, 405)
+    err(admin.put(f"/accounts/{acc['id']}", {**body, "paraclinical_type": "LAB", "version": locked["version"]}),
+        409, "ACCOUNT_LOCKED_READONLY")
 
-    upd = ok(admin.put(f"/accounts/{acc['id']}", {**body, "paraclinical_type": "IMAGING", "password": "newpass99",
-                                                   "version": locked["version"] + 1}))
-    assert upd["paraclinical_type"] == "IMAGING"
-    err(admin.put(f"/accounts/{acc['id']}", {**body, "paraclinical_type": "LAB", "version": 1}), 409, "STALE_VERSION")
-    assert ok(login(client, "ktv.lab1", "newpass99"))
+    other = ok(admin.post("/accounts", {**body, "username": "ktv.lab2", "paraclinical_type": "LAB"}), 201)
+    upd = ok(admin.put(f"/accounts/{other['id']}", {**body, "username": "ktv.lab2", "paraclinical_type": "IMAGING",
+                                                     "password": "newpass99", "version": other["version"]}))
+    assert upd["paraclinical_type"] == "IMAGING" and upd["status"] == "ACTIVE"
+    err(admin.put(f"/accounts/{other['id']}", {**body, "username": "ktv.lab2", "paraclinical_type": "LAB",
+                                                "version": 1}), 409, "STALE_VERSION")
+    assert ok(login(client, "ktv.lab2", "newpass99"))
 
     err(admin.post(f"/accounts/{admin.user.id}/lock"), 409, "CANNOT_LOCK_SELF")
+    [mine] = ok(admin.get("/accounts", params={"q": admin.user.username}))["items"]
+    err(admin.put(f"/accounts/{mine['id']}", {"username": mine["username"], "full_name": mine["full_name"],
+                                               "role": "NURSE", "version": mine["version"]}),
+        409, "CANNOT_DEMOTE_SELF")
     assert ok(admin.get("/accounts", params={"role": "PARACLINICAL"}))["total"] >= 1
 
-    audit = ok(admin.get("/audit", params={"entity": "account", "entity_id": acc["id"]}))
-    assert audit["total"] >= 3
+    audit = ok(admin.get("/audit", params={"entity": "account", "entity_id": other["id"]}))
+    assert audit["total"] >= 2
     assert all("password_hash" not in a["changes"] for a in audit["items"])
     assert any(a["changes"].get("password") == "changed" for a in audit["items"])
 

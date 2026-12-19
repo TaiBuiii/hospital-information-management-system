@@ -82,6 +82,16 @@ export function EncStatus({ status }: { status: EncounterStatus }) {
   )
 }
 
+export function PatientStatusBadge({ status }: { status: 'ALIVE' | 'DECEASED' }) {
+  const { t } = useTranslation()
+  return (
+    <Badge color={status === 'ALIVE' ? 'teal' : 'dark'} variant={status === 'ALIVE' ? 'light' : 'filled'}
+      data-testid="patient-status">
+      {t(`patient.${status}`)}
+    </Badge>
+  )
+}
+
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const { t } = useTranslation()
   return (

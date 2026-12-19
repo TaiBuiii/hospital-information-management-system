@@ -81,9 +81,8 @@ def test_full_outpatient_flow(as_role, db):
                                              "version": dx["version"]}))
     err(doctor.post(f"/encounters/{eid}/dispositions", discharge), 409, "PRESCRIPTION_REQUIRED")
     rx = ok(doctor.post(f"/encounters/{eid}/prescriptions", {
-        "diagnosis_id": dx["id"],
         "items": [{"drug_code": "D005", "dosage": "1 viên", "route": "Uống", "frequency": "2 lần/ngày",
-                   "duration_days": 7, "quantity": 14}],
+                   "duration_days": 7, "quantity": 14, "instructions": "Uống sau ăn"}],
     }), 201)
     assert rx["items"][0]["strength"] == "875mg/125mg"
     ok(doctor.post(f"/encounters/{eid}/dispositions", discharge), 201)

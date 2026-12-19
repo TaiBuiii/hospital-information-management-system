@@ -23,13 +23,10 @@ def test_rows_replaced_or_removed_are_audited(as_role, db):
                      "version": draft["version"]}))
     assert _actions(db, "lab_result_item") == ["INSERT", "DELETE", "INSERT"]
 
-    dx = final_dx(doctor, enc["id"])
-    line = {"drug_code": "D001", "dosage": "1 viên", "route": "Uống", "frequency": "2 lần/ngày",
-            "duration_days": 5, "quantity": 10}
+    line = {"drug_code": "D001", "dosage": "1 viên", "quantity": 10, "instructions": "Uống sau ăn"}
     rx = ok(doctor.post(f"/encounters/{enc['id']}/prescriptions",
-                        {"diagnosis_id": dx["id"], "items": [line, {**line, "drug_code": "D002"}]}), 201)
-    ok(doctor.put(f"/prescriptions/{rx['id']}",
-                  {"diagnosis_id": dx["id"], "items": [line], "version": rx["version"]}))
+                        {"items": [line, {**line, "drug_code": "D002"}]}), 201)
+    ok(doctor.put(f"/prescriptions/{rx['id']}", {"items": [line], "version": rx["version"]}))
     actions = _actions(db, "prescription_item")
     assert actions.count("DELETE") == 2 and actions.count("INSERT") == 3
 

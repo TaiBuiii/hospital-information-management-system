@@ -246,7 +246,7 @@ R = xem, W = tạo/sửa.
 ## Phase 4 – Tư liệu cho báo cáo (bổ sung chương 3.4–3.6, 4, 5)
 
 - [ ] **T33** – Xuất ERD, sơ đồ quan hệ và state diagram (Encounter, Order, Account) sang `docs/diagrams/` (Mermaid và PNG) để dán vào mục 3.5–3.6. Ghi chú: hình 3.48 hiện đang nằm nhầm dưới mục "3.4.1 Login".
-- [ ] **T34** – Viết nội dung chương 4: môi trường triển khai, ảnh chụp UI (Playwright tự chụp), bảng test case sinh từ T28–T30.
+- [x] **T34** – Viết nội dung chương 4: môi trường triển khai, ảnh chụp UI (Playwright tự chụp), bảng test case sinh từ lần chạy thật. Nằm ở `docs/chapter4/` (chỉ có ở máy, không commit vì repo công khai); bộ test sinh ảnh và kết quả ở `e2e/chapter4/`.
 - [ ] **T35** – Viết nháp chương 5 và kịch bản demo.
 
 ## Nhật ký quyết định
@@ -264,4 +264,11 @@ Ghi lại mọi quyết định phát sinh trong lúc làm, mỗi quyết địn
 - (T06, T22) Chỉ bác sĩ đọc được disposition; hồ sơ tổng hợp ẩn phần mà role không được đọc ở nơi khác.
 - (T24) "Hôm nay" và ngày trong báo cáo tính theo `Asia/Ho_Chi_Minh`.
 - (Triển khai) Một web service Render (Docker, `Dockerfile` ở gốc) + Postgres Supabase qua session pooler. Mọi bảng bật RLS; **migration thêm bảng mới phải bật RLS cho bảng đó**.
-- (T26) In bệnh án là tùy chọn, chưa làm. (T33–T35) Tư liệu báo cáo chưa làm.
+- (T26) In bệnh án là tùy chọn, chưa làm. (T33, T35) Tư liệu báo cáo chưa làm.
+- (Spec 19/12/2026) Tài khoản: `LOCKED` là trạng thái cuối – bỏ API và nút mở khóa, khóa có hộp xác nhận, tài khoản đã khóa không sửa được (409 `ACCOUNT_LOCKED_READONLY`); không tự khóa hoặc tự đổi vai trò của mình.
+- (Spec 19/12/2026) Đơn thuốc không gắn chẩn đoán nữa (bỏ `prescription.diagnosis_id`). Trạng thái `ORDERED` → `CANCELLED` (`POST /prescriptions/{id}/cancel`, cuối cùng, không sửa được nữa: 409 `PRESCRIPTION_CANCELLED`). Khi khám đang diễn ra bác sĩ nào cũng sửa/hủy được; sau `COMPLETED` chỉ bác sĩ phụ trách. Mỗi dòng bắt buộc thuốc, liều, số lượng và hướng dẫn sử dụng; đường dùng, tần suất, số ngày là tùy chọn. Thống kê chỉ đếm đơn `ORDERED`.
+- (Spec 19/12/2026) Sinh hiệu có thêm SpO2 (tùy chọn, 50–100, DB có CHECK) và biểu đồ SpO2 ở tab Thống kê.
+- (Spec 19/12/2026) `patient.status` = `ALIVE` | `DECEASED`. Disposition `DEATH` chuyển bệnh nhân sang `DECEASED` (cả dữ liệu cũ khi migrate); đăng ký khám cho bệnh nhân đã mất bị từ chối (409 `PATIENT_DECEASED`).
+- (Spec 19/12/2026) Order theo đúng sơ đồ trạng thái: chỉ sửa khi `ORDERED`, nhận (`RECEIVED`), lưu nháp → `IN_PROGRESS`, gửi → `COMPLETED` do trigger DB, bác sĩ hủy khi `ORDERED`/`RECEIVED`. Lưu kết quả lần đầu tự nhận order nếu KTV chưa bấm Nhận. Kết quả đã `COMPLETED` vẫn sửa được (UC44), trạng thái giữ nguyên.
+- (Spec 19/12/2026) Giữ các điều kiện chốt disposition nghiêm hơn UC65 (cần chẩn đoán cuối cùng chính, không còn order đang mở, ra về kèm đơn phải có đơn thuốc `ORDERED`) vì quy trình nghiệp vụ yêu cầu có chẩn đoán trước khi điều trị.
+- (T34) `e2e/chapter4` là bộ test tiếng Anh, mỗi test là một test case có ghi input/expected/actual và tự chụp ảnh vào `docs/chapter4/images/`; `BROWSER=firefox|webkit` chạy trên engine khác (không chụp ảnh), `E2E_JSON=<đường dẫn>` ghi kết quả JSON cho `docs/chapter4/build.py`.

@@ -83,6 +83,7 @@ export interface PatientBrief {
   dob: string
   age: number
   gender: 'MALE' | 'FEMALE' | 'OTHER'
+  status: 'ALIVE' | 'DECEASED'
 }
 export interface Patient extends PatientBrief {
   surname: string
@@ -125,6 +126,7 @@ export interface Vitals {
   respiratory_rate: number
   height_cm: number
   weight_kg: number
+  spo2: number | null
   bmi: number
   version: number
 }
@@ -167,19 +169,18 @@ export interface RxItem {
   drug: Drug
   strength: string
   dosage: string
-  route: string
-  frequency: string
-  duration_days: number
+  route: string | null
+  frequency: string | null
+  duration_days: number | null
   quantity: number
-  instructions: string | null
+  instructions: string
 }
 export interface Prescription {
   id: number
   encounter_id: number
   doctor: AccountBrief
-  diagnosis: Diagnosis
   prescribed_at: string
-  status: string
+  status: 'ORDERED' | 'CANCELLED'
   note: string | null
   items: RxItem[]
   version: number

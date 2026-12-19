@@ -74,8 +74,13 @@ class HistoryStatus(StrEnum):
 
 
 class PrescriptionStatus(StrEnum):
-    DRAFT = "DRAFT"
-    ISSUED = "ISSUED"
+    ORDERED = "ORDERED"
+    CANCELLED = "CANCELLED"
+
+
+class PatientStatus(StrEnum):
+    ALIVE = "ALIVE"
+    DECEASED = "DECEASED"
 
 
 class OrderStatus(StrEnum):
@@ -219,8 +224,12 @@ class Patient(Audited, TimestampMixin, VersionMixin, Base):
     insurance_number: Mapped[str | None] = mapped_column(String(20))
     insurance_expiry: Mapped[date | None] = mapped_column(Date)
     private_insurance: Mapped[str | None] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(10), default=PatientStatus.ALIVE, server_default="ALIVE")
     created_by: Mapped[int | None] = mapped_column(Integer)
-    __table_args__ = (CheckConstraint("cccd ~ '^[0-9]{12}$'", name="ck_patient_cccd"),)
+    __table_args__ = (
+        CheckConstraint("cccd ~ '^[0-9]{12}$'", name="ck_patient_cccd"),
+        CheckConstraint("status IN ('ALIVE', 'DECEASED')", name="ck_patient_status"),
+    )
 
     @property
     def full_name(self) -> str:
@@ -271,6 +280,7 @@ class VitalSigns(Audited, TimestampMixin, VersionMixin, Base):
     respiratory_rate: Mapped[int] = mapped_column(Integer)
     height_cm: Mapped[float] = mapped_column(Float)
     weight_kg: Mapped[float] = mapped_column(Float)
+    spo2: Mapped[int | None] = mapped_column(Integer)
     bmi: Mapped[float] = mapped_column(
         Float,
         Computed(
@@ -287,6 +297,7 @@ class VitalSigns(Audited, TimestampMixin, VersionMixin, Base):
         CheckConstraint("respiratory_rate BETWEEN 5 AND 80", name="ck_vitals_rr"),
         CheckConstraint("height_cm BETWEEN 30 AND 250", name="ck_vitals_height"),
         CheckConstraint("weight_kg BETWEEN 1 AND 400", name="ck_vitals_weight"),
+        CheckConstraint("spo2 BETWEEN 50 AND 100", name="ck_vitals_spo2"),
     )
 
 
@@ -342,14 +353,12 @@ class Prescription(Audited, TimestampMixin, VersionMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     encounter_id: Mapped[int] = _fk("encounter.id")
     doctor_id: Mapped[int] = _fk("account.id")
-    diagnosis_id: Mapped[int] = _fk("diagnosis.id")
     prescribed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    status: Mapped[str] = mapped_column(String(10), default=PrescriptionStatus.ISSUED)
+    status: Mapped[str] = mapped_column(String(10), default=PrescriptionStatus.ORDERED)
     note: Mapped[str | None] = mapped_column(Text)
     items: Mapped[list["PrescriptionItem"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin", order_by="PrescriptionItem.id"
     )
-    diagnosis: Mapped[Diagnosis] = relationship(lazy="joined")
     doctor: Mapped[Account] = relationship(lazy="joined")
 
 
@@ -360,9 +369,9 @@ class PrescriptionItem(Audited, Base):
     drug_code: Mapped[str] = _fk("drug.code")
     strength: Mapped[str] = mapped_column(String(100))
     dosage: Mapped[str] = mapped_column(String(100))
-    route: Mapped[str] = mapped_column(String(50))
-    frequency: Mapped[str] = mapped_column(String(100))
-    duration_days: Mapped[int] = mapped_column(Integer)
+    route: Mapped[str | None] = mapped_column(String(50))
+    frequency: Mapped[str | None] = mapped_column(String(100))
+    duration_days: Mapped[int | None] = mapped_column(Integer)
     quantity: Mapped[int] = mapped_column(Integer)
     instructions: Mapped[str | None] = mapped_column(Text)
     drug: Mapped[Drug] = relationship(lazy="joined")

@@ -10,7 +10,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Encounter, Page, Patient, PatientRecord, PatientStats, Prescription } from '../api/types'
 import { useAuth } from '../auth'
-import { EncStatus, Empty, Field, fmtDate, fmtDateTime, isoDate, Loading, OrderStatusBadge, PageHeader, Pending } from '../components/common'
+import { EncStatus, Empty, Field, fmtDate, fmtDateTime, isoDate, Loading, OrderStatusBadge, PageHeader, PatientStatusBadge, Pending } from '../components/common'
 import { icdName } from '../features/clinical'
 import { DispositionList } from '../features/disposition'
 import { HistoryPanel } from '../features/history'
@@ -31,15 +31,23 @@ export default function PatientPage() {
 
   return (
     <>
-      <PageHeader title={<Group gap="sm"><span>{p.full_name}</span><Badge variant="outline">{p.pid}</Badge></Group>}>
+      <PageHeader title={
+        <Group gap="sm">
+          <span>{p.full_name}</span>
+          <Badge variant="outline">{p.pid}</Badge>
+          <PatientStatusBadge status={p.status} />
+        </Group>}>
         {can('PATIENT_WRITE') && <Button variant="default" onClick={() => setEditing(true)}>{t('common.edit')}</Button>}
-        {can('ENCOUNTER_WRITE') && <Button onClick={() => setRegistering(true)}>{t('patient.register')}</Button>}
+        {can('ENCOUNTER_WRITE') && p.status === 'ALIVE' && (
+          <Button onClick={() => setRegistering(true)}>{t('patient.register')}</Button>
+        )}
       </PageHeader>
       <Card withBorder mb="md">
         <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
           <Field label={t('patient.cccd')}>{p.cccd}</Field>
           <Field label={t('patient.dob')}>{`${fmtDate(p.dob)} (${p.age})`}</Field>
           <Field label={t('patient.gender')}>{t(`gender.${p.gender}`)}</Field>
+          <Field label={t('common.status')}><PatientStatusBadge status={p.status} /></Field>
           <Field label={t('patient.phone')}>{p.phone}</Field>
           <Field label={t('patient.address')}>{p.address}</Field>
           <Field label={t('patient.insuranceNumber')}>{p.insurance_number}</Field>
@@ -253,6 +261,7 @@ function StatsView({ patientId }: { patientId: number }) {
     [t('vitals.pulse')]: v.pulse,
     [t('vitals.temperature')]: v.temperature,
     [t('vitals.bmi')]: v.bmi,
+    [t('vitals.spo2')]: v.spo2,
   }))
   return (
     <Stack>
@@ -276,6 +285,8 @@ function StatsView({ patientId }: { patientId: number }) {
                 { name: t('vitals.temperature'), color: 'orange.6' },
                 { name: t('vitals.bmi'), color: 'teal.6' },
               ]} />
+            <LineChart h={260} data={data} dataKey="date" withLegend curveType="monotone" connectNulls
+              yAxisProps={{ domain: [80, 100] }} series={[{ name: t('vitals.spo2'), color: 'cyan.6' }]} />
           </SimpleGrid>
         ) : (
           <Empty />

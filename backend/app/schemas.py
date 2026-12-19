@@ -6,7 +6,6 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from app.core.clock import local_today
 from app.core.rbac import Role
 from app.models import (
-    AccountStatus,
     DiagnosisType,
     DispositionType,
     Gender,
@@ -126,7 +125,6 @@ class AccountCreate(_AccountFields):
 
 class AccountUpdate(_AccountFields, Versioned):
     password: Annotated[str | None, StringConstraints(min_length=6, max_length=100)] = None
-    status: AccountStatus | None = None
 
 
 # ---------- patients ----------
@@ -167,6 +165,7 @@ class PatientBrief(ORM):
     dob: date
     age: int
     gender: str
+    status: str
 
 
 class PatientOut(PatientBrief):
@@ -225,6 +224,7 @@ class VitalsIn(BaseModel):
     respiratory_rate: int = Field(ge=5, le=80)
     height_cm: float = Field(ge=30, le=250)
     weight_kg: float = Field(ge=1, le=400)
+    spo2: int | None = Field(default=None, ge=50, le=100)
     measured_at: datetime | None = None
 
     @model_validator(mode="after")
@@ -249,6 +249,7 @@ class VitalsOut(ORM):
     respiratory_rate: int
     height_cm: float
     weight_kg: float
+    spo2: int | None
     bmi: float
     version: int
 
@@ -340,15 +341,14 @@ class HistoryOut(ORM):
 class RxItemIn(BaseModel):
     drug_code: Str
     dosage: Str
-    route: Str
-    frequency: Str
-    duration_days: int = Field(gt=0, le=365)
     quantity: int = Field(gt=0, le=10000)
-    instructions: OptStr = None
+    instructions: Str
+    route: OptStr = None
+    frequency: OptStr = None
+    duration_days: int | None = Field(default=None, gt=0, le=365)
 
 
 class PrescriptionIn(BaseModel):
-    diagnosis_id: int
     note: OptStr = None
     items: list[RxItemIn] = Field(min_length=1)
 
@@ -362,9 +362,9 @@ class RxItemOut(ORM):
     drug: DrugOut
     strength: str
     dosage: str
-    route: str
-    frequency: str
-    duration_days: int
+    route: str | None
+    frequency: str | None
+    duration_days: int | None
     quantity: int
     instructions: str | None
 
@@ -373,7 +373,6 @@ class PrescriptionOut(ORM):
     id: int
     encounter_id: int
     doctor: AccountBrief
-    diagnosis: DiagnosisOut
     prescribed_at: datetime
     status: str
     note: str | None

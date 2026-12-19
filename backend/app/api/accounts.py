@@ -59,16 +59,16 @@ def create_account(body: AccountCreate, db: DB, _: Admin):
 @router.put("/{account_id}", response_model=AccountOut)
 def update_account(account_id: int, body: AccountUpdate, db: DB, admin: Admin):
     acc = get_or_404(db, Account, account_id, "Account")
+    if acc.status == AccountStatus.LOCKED:  # Locked is the final state of an account
+        raise conflict("ACCOUNT_LOCKED_READONLY", "A locked account can no longer be changed")
     check_version(acc, body.version)
     _ensure_unique(db, body.username, exclude_id=acc.id)
-    if acc.id == admin.id and (body.role != Role.ADMIN or body.status == AccountStatus.LOCKED):
-        raise conflict("CANNOT_DEMOTE_SELF", "You cannot lock or change the role of your own account")
+    if acc.id == admin.id and body.role != Role.ADMIN:
+        raise conflict("CANNOT_DEMOTE_SELF", "You cannot change the role of your own account")
     if body.department_id:
         get_or_404(db, Department, body.department_id)
     acc.username, acc.full_name, acc.role = body.username, body.full_name, body.role
     acc.paraclinical_type, acc.department_id = body.paraclinical_type, body.department_id
-    if body.status:
-        acc.status = body.status
     if body.password:
         acc.password_hash = hash_password(body.password)
     db.commit()
@@ -80,6 +80,8 @@ def _set_status(db, acc_id: int, admin: Account, status: AccountStatus) -> Accou
     acc = get_or_404(db, Account, acc_id, "Account")
     if acc.id == admin.id:
         raise conflict("CANNOT_LOCK_SELF", "You cannot lock your own account")
+    if acc.status == status:
+        return acc
     acc.status = status
     acc.version += 1
     db.commit()
@@ -92,9 +94,6 @@ def lock_account(account_id: int, db: DB, admin: Admin):
     return _set_status(db, account_id, admin, AccountStatus.LOCKED)
 
 
-@router.post("/{account_id}/unlock", response_model=AccountOut)
-def unlock_account(account_id: int, db: DB, admin: Admin):
-    return _set_status(db, account_id, admin, AccountStatus.ACTIVE)
 
 
 audit_router = APIRouter(prefix="/audit", tags=["audit"])

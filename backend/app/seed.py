@@ -225,6 +225,7 @@ def seed_demo(db: Session) -> None:
             temperature=round(rng.uniform(36.4, 38.8), 1), respiratory_rate=rng.randint(16, 24),
             height_cm=rng.randint(100, 140) if child else rng.randint(150, 178),
             weight_kg=rng.randint(15, 40) if child else rng.randint(45, 85),
+            spo2=rng.randint(94, 100),
             measured_by=staff["dieuduong"].id,
         ))
 
@@ -246,7 +247,7 @@ def seed_demo(db: Session) -> None:
             db.flush()
             if lab:
                 _completed_lab(db, rng, enc, lab, doctor, staff["ktvxn"])
-            rx = Prescription(encounter_id=enc.id, doctor_id=doctor.id, diagnosis_id=dx.id)
+            rx = Prescription(encounter_id=enc.id, doctor_id=doctor.id)
             for code in drugs:
                 drug = db.get(Drug, code)
                 rx.items.append(PrescriptionItem(

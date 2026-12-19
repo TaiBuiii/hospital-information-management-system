@@ -44,6 +44,8 @@ export class App {
     page.on('pageerror', (e) => this.problems.push(`${who}: page error: ${e.message}`))
     page.on('console', (m) => {
       if (!['error', 'warning'].includes(m.type()) || m.text().startsWith('Failed to load resource')) return
+      // Firefox's performance hint about sticky/fixed elements, not an error of the application
+      if (m.text().includes('scroll-linked positioning effect')) return
       this.problems.push(`${who}: console ${m.type()}: ${m.text().slice(0, 300)}`)
     })
     page.on('response', (r) => {

@@ -45,7 +45,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
   const vitals = dialog(nurse, 'Đo sinh hiệu')
   for (const [label, value] of [
     ['Mạch (l/ph)', '88'], ['Tâm thu', '125'], ['Tâm trương', '82'], ['Nhiệt độ (°C)', '38.5'],
-    ['Nhịp thở (l/ph)', '20'], ['Chiều cao (cm)', '170'], ['Cân nặng (kg)', '65'],
+    ['Nhịp thở (l/ph)', '20'], ['Chiều cao (cm)', '170'], ['Cân nặng (kg)', '65'], ['SpO2 (%)', '97'],
   ]) await fill(vitals, label, value)
   await expect(textbox(vitals, 'BMI')).toHaveValue('22.5')
   await vitals.getByRole('button', { name: 'Lưu' }).click()
@@ -179,7 +179,6 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await doctor.getByRole('tab', { name: 'Đơn thuốc' }).click()
   await doctor.getByRole('button', { name: 'Kê đơn' }).click()
   const rx = dialog(doctor, 'Đơn thuốc')
-  await expect(textbox(rx, 'Chẩn đoán chỉ định')).toHaveValue(/^J03 /) // primary diagnosis preselected
   const drug = (i: number) => textbox(rx, 'Thuốc').nth(i)
   await choose(doctor, drug(0), /Amoxicillin \+ Acid clavulanic/, 'amox')
   await rx.getByRole('button', { name: 'Thêm thuốc' }).click()
@@ -190,6 +189,8 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await doctor.waitForTimeout(600)
   await expect(drug(0)).toHaveValue(/^Paracetamol 500mg/)
   await expect(drug(1)).toHaveValue(/^Cetirizin 10mg/)
+  await textbox(rx, 'Hướng dẫn sử dụng').nth(0).fill('Uống khi sốt trên 38.5°C, cách nhau 6 giờ')
+  await textbox(rx, 'Hướng dẫn sử dụng').nth(1).fill('Uống 1 viên buổi tối')
   await shot(doctor, '08-prescription-form')
   await rx.getByRole('button', { name: 'Lưu' }).click()
   await expect(rx).toBeHidden()

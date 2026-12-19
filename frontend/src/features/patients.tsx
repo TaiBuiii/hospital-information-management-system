@@ -6,7 +6,7 @@ import { IconPlus, IconSearch } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { Encounter, Page, Patient } from '../api/types'
-import { Empty, fieldErrors, fmtDate, isoDate, Loading, notifyError, notifyOk } from '../components/common'
+import { Empty, fieldErrors, fmtDate, isoDate, Loading, notifyError, notifyOk, PatientStatusBadge } from '../components/common'
 import { DepartmentSelect } from '../components/pickers'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -220,10 +220,13 @@ export function NewVisitModal({ onClose }: { onClose: () => void }) {
           query.data.items.map((p) => (
             <Group key={p.id} justify="space-between" wrap="nowrap" data-testid="pick-patient">
               <div>
-                <Text fw={500}>{p.full_name}</Text>
+                <Group gap="xs">
+                  <Text fw={500}>{p.full_name}</Text>
+                  {p.status === 'DECEASED' && <PatientStatusBadge status={p.status} />}
+                </Group>
                 <Text size="xs" c="dimmed">{`${p.pid} · ${fmtDate(p.dob)} · ${p.cccd}`}</Text>
               </div>
-              <Button size="xs" onClick={() => setPatient(p)}>
+              <Button size="xs" disabled={p.status === 'DECEASED'} onClick={() => setPatient(p)}>
                 {t('patient.register')}
               </Button>
             </Group>

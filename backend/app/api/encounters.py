@@ -24,7 +24,9 @@ from app.models import (
     Examination,
     Icd10,
     Patient,
+    PatientStatus,
     Prescription,
+    PrescriptionStatus,
     VitalSigns,
 )
 from app.schemas import (
@@ -97,6 +99,8 @@ def register_encounter(body: EncounterIn, db: DB, user: _user(Perm.ENCOUNTER_WRI
     dept = db.scalar(select(Department).where(Department.id == body.department_id).with_for_update())
     if dept is None:
         raise AppError(404, "NOT_FOUND", "Department not found")
+    if patient.status == PatientStatus.DECEASED:
+        raise conflict("PATIENT_DECEASED", "The patient is deceased; no new encounter can be registered")
     open_enc = db.scalar(
         select(Encounter.id).where(
             Encounter.patient_id == patient.id, Encounter.status != EncounterStatus.COMPLETED,
@@ -196,7 +200,9 @@ def update_vitals(vitals_id: int, body: VitalsUpdate, db: DB, _: _user(Perm.VITA
     db.refresh(row)
     ensure_not_completed(enc)
     check_version(row, body.version)
-    apply(row, body.model_dump(exclude={"version"}, exclude_none=True))
+    # a blank SpO2 clears it; every other blank means "unchanged"
+    data = {k: v for k, v in body.model_dump(exclude={"version"}).items() if v is not None or k == "spo2"}
+    apply(row, data)
     db.commit()
     db.refresh(row)
     return row
@@ -314,7 +320,9 @@ def confirm_disposition(encounter_id: int, body: DispositionIn, db: DB, user: _u
         raise conflict("FINAL_DIAGNOSIS_REQUIRED", "A final primary ICD-10 diagnosis is required")
     types = {i.type for i in body.items}
     if DispositionType.DISCHARGED_WITH_RX in types and not db.scalar(
-        select(Prescription.id).where(Prescription.encounter_id == enc.id)
+        select(Prescription.id).where(
+            Prescription.encounter_id == enc.id, Prescription.status == PrescriptionStatus.ORDERED
+        )
     ):
         raise conflict("PRESCRIPTION_REQUIRED", "Issue a prescription before discharging with prescription")
     for item in body.items:
@@ -323,6 +331,8 @@ def confirm_disposition(encounter_id: int, body: DispositionIn, db: DB, user: _u
     rows = [EncounterDisposition(encounter_id=enc.id, doctor_id=user.id, **i.model_dump()) for i in body.items]
     db.add_all(rows)
     transition(enc, Event.DISPOSITION_CONFIRMED)
+    if DispositionType.DEATH in types:  # state diagram of the patient: Alive -> Deceased
+        enc.patient.status = PatientStatus.DECEASED
     db.commit()
     for r in rows:
         db.refresh(r)
