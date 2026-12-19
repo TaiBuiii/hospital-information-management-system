@@ -7,6 +7,7 @@ const shot = (page: import('@playwright/test').Page, name: string) =>
   page.screenshot({ path: `screens/flow-${name}.png`, fullPage: true })
 
 test('full outpatient visit across all roles', async ({ app }) => {
+  test.setTimeout(300_000) // six roles and every screen of one visit; a slower engine needs more than the default
   const name = uniqueName()
   const fullName = `Phạm Thị ${name}`
   const cccd = uniqueCccd()
