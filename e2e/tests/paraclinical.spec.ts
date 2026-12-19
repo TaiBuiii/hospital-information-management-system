@@ -133,7 +133,8 @@ test('imaging: file rules, delete an image, PDF, and a sent result keeps at leas
   await confirmModal(imaging, 'Gửi kết quả')
   await expect(imaging).toHaveURL(/\/worklist$/)
 
-  await imaging.getByText('Có kết quả', { exact: true }).click()
+  // the label of the filter, not the badge "Có kết quả" of the page that is still on screen while the list opens
+  await imaging.locator('label', { hasText: /^Có kết quả$/ }).click()
   await row(imaging, seeded.fullName).getByRole('button', { name: 'Xem kết quả' }).click()
   await expect(picture('thang.png')).toBeVisible()
   const download = imaging.waitForEvent('download')
@@ -142,6 +143,7 @@ test('imaging: file rules, delete an image, PDF, and a sent result keeps at leas
 
   await imaging.getByRole('button', { name: 'Sửa kết quả' }).click()
   await remove.last().click() // the PDF may go, the image is then the last one
+  await expect(remove).toHaveCount(1) // the file links only appear once the files are downloaded, so count the buttons
   await expect(imaging.getByRole('link', { name: 'phieu.pdf' })).toHaveCount(0)
   app.expectError('409 LAST_IMAGE')
   await remove.click()
@@ -201,4 +203,22 @@ test('two technicians on one order: the later save is refused, not silently appl
     await second.getByRole('button', { name: 'Lưu nháp' }).click()
     expect((await saved).status()).toBe(200)
   }
+})
+
+test('a long worklist is paged instead of being cut off', async ({ app }) => {
+  const lab = await app.login('ktvxn')
+  const asked: string[] = []
+  // the server is replaced by an answer for 450 orders, so that the test does not have to create them
+  await lab.route((url) => url.pathname === '/api/orders/worklist', async (route) => {
+    const page = Number(new URL(route.request().url()).searchParams.get('page'))
+    asked.push(String(page))
+    await route.fulfill({ json: { items: [], total: 450, page, size: 200 } })
+  })
+  await lab.reload()
+  await expect(lab.getByText('Tổng: 450')).toBeVisible()
+  await expect(lab.getByRole('button', { name: '3', exact: true })).toBeVisible() // 450 orders = 3 pages of 200
+  await lab.getByRole('button', { name: '2', exact: true }).click()
+  await expect.poll(() => asked.at(-1)).toBe('2')
+  await lab.getByRole('textbox', { name: 'Tìm kiếm' }).fill('abc') // a new search starts again at page 1
+  await expect.poll(() => asked.at(-1)).toBe('1')
 })

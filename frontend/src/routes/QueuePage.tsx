@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Group, Select, Table, Tabs, Text, TextInput } from '@mantine/core'
+import { Badge, Button, Card, Group, Pagination, Select, Table, Tabs, Text, TextInput } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconPlus, IconRefresh, IconSearch } from '@tabler/icons-react'
@@ -17,6 +17,7 @@ import { VitalsModal } from '../features/vitals'
 
 const DOCTOR_TABS: EncounterStatus[] = ['WAITING_EXAM', 'IN_PROGRESS', 'WAITING_RESULTS', 'RESULTS_REVIEW', 'COMPLETED']
 const NURSE_STATUSES: EncounterStatus[] = ['REGISTERED', 'WAITING_EXAM']
+const PAGE_SIZE = 200
 
 export default function QueuePage() {
   const { t } = useTranslation()
@@ -29,6 +30,7 @@ export default function QueuePage() {
   const [tab, setTab] = useState<string>(role === 'DOCTOR' ? 'WAITING_EXAM' : 'ALL')
   const [search, setSearch] = useState('')
   const [q] = useDebouncedValue(search, 300)
+  const [page, setPage] = useState(1) // every filter below goes back to the first page
   const [vitalsFor, setVitalsFor] = useState<Encounter | null>(null)
   const [editing, setEditing] = useState<Encounter | null>(null)
   const [adding, setAdding] = useState(false)
@@ -36,9 +38,9 @@ export default function QueuePage() {
   const statuses: EncounterStatus[] | undefined =
     role === 'NURSE' ? NURSE_STATUSES : tab === 'ALL' ? undefined : [tab as EncounterStatus]
   const query = useQuery({
-    queryKey: ['encounters', on, dept, statuses, q],
+    queryKey: ['encounters', on, dept, statuses, q, page],
     queryFn: () =>
-      api.get<Page<Encounter>>('/encounters', { on: isoDate(on), department_id: dept, status: statuses, q, size: 200 }),
+      api.get<Page<Encounter>>('/encounters', { on: isoDate(on), department_id: dept, status: statuses, q, page, size: PAGE_SIZE }),
     refetchInterval: 15_000,
   })
   const start = useAction((id: number) => api.post<Encounter>(`/encounters/${id}/start`), {
@@ -49,6 +51,7 @@ export default function QueuePage() {
 
   const title = role === 'NURSE' ? t('nav.nurseQueue') : role === 'DOCTOR' ? t('nav.doctorQueue') : t('encounter.list')
   const rows = query.data?.items ?? []
+  const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / PAGE_SIZE))
 
   return (
     <>
@@ -64,15 +67,15 @@ export default function QueuePage() {
       </PageHeader>
       <Card withBorder>
         <Group mb="md" align="end">
-          <DateInput label={t('encounter.onDate')} value={on} onChange={(v) => setOn(isoDate(v))} clearable
+          <DateInput label={t('encounter.onDate')} value={on} onChange={(v) => { setOn(isoDate(v)); setPage(1) }} clearable
             valueFormat="DD/MM/YYYY" w={160} />
-          <Select label={t('encounter.department')} clearable value={dept} onChange={setDept} w={220}
+          <Select label={t('encounter.department')} clearable value={dept} onChange={(v) => { setDept(v); setPage(1) }} w={220}
             data={(deps.data ?? []).map((d) => ({ value: String(d.id), label: d.name }))} />
           <TextInput label={t('common.search')} leftSection={<IconSearch size={16} />} value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)} placeholder={t('patient.searchHint')} w={{ base: '100%', sm: 420 }} />
+            onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} placeholder={t('patient.searchHint')} w={{ base: '100%', sm: 420 }} />
         </Group>
         {role !== 'NURSE' && (
-          <Tabs value={tab} onChange={(v) => setTab(v ?? 'ALL')} mb="sm">
+          <Tabs value={tab} onChange={(v) => { setTab(v ?? 'ALL'); setPage(1) }} mb="sm">
             <Tabs.List>
               {role !== 'DOCTOR' && <Tabs.Tab value="ALL">{t('common.all')}</Tabs.Tab>}
               {(role === 'DOCTOR' ? DOCTOR_TABS : (['REGISTERED', ...DOCTOR_TABS] as EncounterStatus[])).map((s) => (
@@ -159,6 +162,12 @@ export default function QueuePage() {
             </Table>
           </Table.ScrollContainer>
         )}
+        <Group justify="space-between" mt="md">
+          <Text size="sm" c="dimmed">
+            {t('common.total')}: {query.data?.total ?? 0}
+          </Text>
+          <Pagination value={page} onChange={setPage} total={pages} size="sm" />
+        </Group>
       </Card>
       {vitalsFor && (
         <VitalsModal encounterId={vitalsFor.id} opened onClose={() => setVitalsFor(null)} />

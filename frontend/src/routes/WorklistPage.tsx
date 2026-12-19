@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Chip, Group, Table, Text, TextInput } from '@mantine/core'
+import { Badge, Button, Card, Chip, Group, Pagination, Table, Text, TextInput } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
@@ -13,6 +13,7 @@ import { useAuth } from '../auth'
 import { Empty, fmtDateTime, isoDate, Loading, OrderStatusBadge, PageHeader, useAction } from '../components/common'
 
 const STATUSES: OrderStatus[] = ['ORDERED', 'RECEIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']
+const PAGE_SIZE = 200
 
 export default function WorklistPage() {
   const { t } = useTranslation()
@@ -22,11 +23,13 @@ export default function WorklistPage() {
   const [on, setOn] = useState<string | null>(dayjs().format('YYYY-MM-DD'))
   const [search, setSearch] = useState('')
   const [q] = useDebouncedValue(search, 300)
+  const [page, setPage] = useState(1) // every filter goes back to the first page
   const query = useQuery({
-    queryKey: ['worklist', statuses, on, q],
-    queryFn: () => api.get<Page<Order>>('/orders/worklist', { status: statuses, on: isoDate(on), q, size: 200 }),
+    queryKey: ['worklist', statuses, on, q, page],
+    queryFn: () => api.get<Page<Order>>('/orders/worklist', { status: statuses, on: isoDate(on), q, page, size: PAGE_SIZE }),
     refetchInterval: 15_000,
   })
+  const pages = Math.max(1, Math.ceil((query.data?.total ?? 0) / PAGE_SIZE))
   const receive = useAction((id: number) => api.post<Order>(`/orders/${id}/receive`), {
     invalidate: [['worklist']],
     success: false,
@@ -38,10 +41,10 @@ export default function WorklistPage() {
       <PageHeader title={`${t('nav.worklist')} – ${user?.paraclinical_type ? t(`paraType.${user.paraclinical_type}`) : ''}`} />
       <Card withBorder>
         <Group mb="md" align="end">
-          <DateInput label={t('common.date')} value={on} onChange={(v) => setOn(isoDate(v))} clearable valueFormat="DD/MM/YYYY" w={160} />
+          <DateInput label={t('common.date')} value={on} onChange={(v) => { setOn(isoDate(v)); setPage(1) }} clearable valueFormat="DD/MM/YYYY" w={160} />
           <TextInput label={t('common.search')} leftSection={<IconSearch size={16} />} value={search} w={280}
-            onChange={(e) => setSearch(e.currentTarget.value)} placeholder={t('patient.searchHint')} />
-          <Chip.Group multiple value={statuses} onChange={setStatuses}>
+            onChange={(e) => { setSearch(e.currentTarget.value); setPage(1) }} placeholder={t('patient.searchHint')} />
+          <Chip.Group multiple value={statuses} onChange={(v) => { setStatuses(v); setPage(1) }}>
             <Group gap="xs">
               {STATUSES.map((s) => (
                 <Chip key={s} value={s} size="sm">{t(`orderStatus.${s}`)}</Chip>
@@ -102,6 +105,12 @@ export default function WorklistPage() {
             </Table>
           </Table.ScrollContainer>
         )}
+        <Group justify="space-between" mt="md">
+          <Text size="sm" c="dimmed">
+            {t('common.total')}: {query.data?.total ?? 0}
+          </Text>
+          <Pagination value={page} onChange={setPage} total={pages} size="sm" />
+        </Group>
       </Card>
     </>
   )

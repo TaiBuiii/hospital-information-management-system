@@ -41,6 +41,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
 
   // ---------- nurse: UC11 ----------
   const nurse = await app.login('dieuduong')
+  await nurse.getByRole('textbox', { name: 'Tìm kiếm' }).fill(name) // a busy day does not fit on one screen
   await row(nurse, fullName).getByRole('button', { name: 'Đo sinh hiệu' }).click()
   const vitals = dialog(nurse, 'Đo sinh hiệu')
   for (const [label, value] of [
@@ -55,6 +56,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
 
   // ---------- doctor: start, history, examination, diagnosis, orders ----------
   const doctor = await app.login('bsnoi')
+  await doctor.getByRole('textbox', { name: 'Tìm kiếm' }).fill(name)
   await row(doctor, fullName).getByRole('button', { name: 'Bắt đầu khám' }).click()
   await expect(doctor).toHaveURL(/\/encounters\/\d+/)
   const encounterUrl = new URL(doctor.url()).pathname
@@ -103,6 +105,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
 
   // ---------- laboratory: receive, draft, submit (UC43) ----------
   const lab = await app.login('ktvxn')
+  await lab.getByRole('textbox', { name: 'Tìm kiếm' }).fill(name)
   await row(lab, fullName).getByRole('button', { name: 'Nhận' }).click()
   await expect(lab).toHaveURL(/\/worklist\/\d+/)
   const value = (code: string) => lab.getByTestId(`lab-value-${code}`)
@@ -128,6 +131,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
 
   // ---------- imaging: upload, conclude, submit (UC39) ----------
   const imaging = await app.login('ktvcdha')
+  await imaging.getByRole('textbox', { name: 'Tìm kiếm' }).fill(name)
   await row(imaging, fullName).getByRole('button', { name: 'Nhận' }).click()
   await expect(imaging.getByRole('button', { name: 'Gửi kết quả' })).toBeDisabled()
   await imaging.locator('input[type=file]').setInputFiles({ name: 'phoi-thang.png', mimeType: 'image/png', buffer: png() })

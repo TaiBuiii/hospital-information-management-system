@@ -207,3 +207,22 @@ test('a visit can be registered from the reception screen, for a known or a new 
   await reception.getByRole('textbox', { name: 'Tìm kiếm' }).fill(known.name)
   await expect(reception.locator('tbody tr')).toHaveCount(2)
 })
+
+test('a long list of visits is paged instead of being cut off', async ({ app }) => {
+  const reception = await app.login('letan')
+  const asked: string[] = []
+  // the server is replaced by an answer for 450 visits, so that the test does not have to create them
+  await reception.route((url) => url.pathname === '/api/encounters', async (route) => {
+    const page = Number(new URL(route.request().url()).searchParams.get('page'))
+    asked.push(String(page))
+    await route.fulfill({ json: { items: [], total: 450, page, size: 200 } })
+  })
+  await reception.getByRole('link', { name: 'Tiếp đón' }).click()
+  await expect(reception.getByText('Tổng: 450')).toBeVisible()
+  await expect(reception.getByRole('button', { name: '3', exact: true })).toBeVisible() // 450 visits = 3 pages of 200
+  await expect(reception.getByRole('button', { name: '4', exact: true })).toHaveCount(0)
+  await reception.getByRole('button', { name: '2', exact: true }).click()
+  await expect.poll(() => asked.at(-1)).toBe('2')
+  await reception.getByRole('textbox', { name: 'Tìm kiếm' }).fill('abc') // a new search starts again at page 1
+  await expect.poll(() => asked.at(-1)).toBe('1')
+})
