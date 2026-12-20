@@ -1,0 +1,27 @@
+\begin{table}[H]\centering\small
+\caption{Automated backend tests (pytest) per module}\label{tab:backend-summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}rr@{}}
+\toprule
+\textbf{Module} & \textbf{What it verifies} & \textbf{Tests} & \textbf{Passed} \\ \midrule
+\texttt{test\_\allowbreak{}audit} & The audit trail must say who did what, including rows that disappear. & 3 & 3 \\
+\texttt{test\_\allowbreak{}auth\_\allowbreak{}accounts} &  & 10 & 10 \\
+\texttt{test\_\allowbreak{}concurrency} & Two requests at the same moment must not corrupt data (T30). These tests commit for real (separate connections), so they clean up with TRUNCATE afterwards. & 8 & 8 \\
+\texttt{test\_\allowbreak{}criteria} & Rules from docs/\allowbreak{}TASKS.md that the flow tests only pass through: boundaries, rejections, searches. & 16 & 16 \\
+\texttt{test\_\allowbreak{}errors} & T04: what the database refuses reaches the client in the common error shape. & 1 & 1 \\
+\texttt{test\_\allowbreak{}filters\_\allowbreak{}and\_\allowbreak{}time} & List filters must really filter; "today" must be the hospital's day, not UTC's. & 3 & 3 \\
+\texttt{test\_\allowbreak{}flow} & End-to-end outpatient flow through the API: reception -> nurse -> doctor -> paraclinical -> disposition. & 5 & 5 \\
+\texttt{test\_\allowbreak{}hosting} & What a hosted deployment relies on: managed Postgres, no persistent disk, one container for web and API. & 6 & 6 \\
+\texttt{test\_\allowbreak{}order\_\allowbreak{}state\_\allowbreak{}machine} & Paraclinical order lifecycle (state diagram of the report): Ordered --receive--> Received --save draft--> In progress --submit--> Completed Ordered --update--> Ordered Received --submit without draft--> Completed Ordered /\allowbreak{} Received --cancel--> Cancelled (Completed and Cancelled are final) & 9 & 9 \\
+\texttt{test\_\allowbreak{}patients} &  & 6 & 6 \\
+\texttt{test\_\allowbreak{}permissions\_\allowbreak{}routes} & Every route x every role (T29): without the permission -> 403 FORBIDDEN, with it -> never FORBIDDEN. A new route must be added to ROUTES, otherwise test\_\allowbreak{}every\_\allowbreak{}route\_\allowbreak{}is\_\allowbreak{}listed fails. & 7 & 7 \\
+\texttt{test\_\allowbreak{}record\_\allowbreak{}access} & The overall record only shows each role what the permission matrix lets it read (docs/\allowbreak{}TASKS.md). & 1 & 1 \\
+\texttt{test\_\allowbreak{}reports} &  & 1 & 1 \\
+\texttt{test\_\allowbreak{}seed} & T27: the demo data covers every state a screen has to show. & 1 & 1 \\
+\texttt{test\_\allowbreak{}spec\_\allowbreak{}update} & The December 2026 revision of the report: SpO2, patient status, cancellable prescriptions, final Locked accounts. & 14 & 14 \\
+\texttt{test\_\allowbreak{}state\_\allowbreak{}machine} & T12: every (status, event) pair of the encounter state machine. & 30 & 30 \\
+\texttt{test\_\allowbreak{}versioning} & T30: every update endpoint refuses a write made from a stale read. & 12 & 12 \\
+\midrule
+\textbf{Total} & & \textbf{133} & \textbf{133} \\
+\bottomrule
+\end{tabular}
+\end{table}

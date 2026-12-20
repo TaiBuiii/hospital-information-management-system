@@ -1,0 +1,3850 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\Downloads\\hospital-information-management-system\\e2e\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "chapter4/playwright.config.ts"
+    ],
+    "configFile": "D:\\Downloads\\hospital-information-management-system\\e2e\\chapter4\\playwright.config.ts",
+    "rootDir": "D:/Downloads/hospital-information-management-system/e2e/chapter4",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Downloads/hospital-information-management-system/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/Downloads/hospital-information-management-system/e2e/chapter4",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.spec\\.ts$/"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Downloads\\hospital-information-management-system\\e2e\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\Downloads\\hospital-information-management-system\\e2e\\chapter4",
+        "snapshotDir": "D:\\Downloads\\hospital-information-management-system\\e2e\\chapter4",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 120000,
+        "use": {
+          "browserName": "chromium",
+          "baseURL": "http://127.0.0.1:8091",
+          "actionTimeout": 15000
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../../docs/chapter4/results/e2e-chapter4-chromium.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "01-reception.spec.ts",
+      "file": "01-reception.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-AUTH-01 | Sign in with a valid account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-AUTH-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC01"
+                },
+                {
+                  "type": "title",
+                  "description": "Sign in with a valid account"
+                },
+                {
+                  "type": "input",
+                  "description": "Username letan, password demo123"
+                },
+                {
+                  "type": "expected",
+                  "description": "The reception desk opens, the user name and role are shown and the menu offers Patients and Reception only."
+                },
+                {
+                  "type": "actual",
+                  "description": "Patient list opened; menu = Patients, Reception; role badge \"Receptionist\" shown."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3078,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:12.094Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-AUTH-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC01"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Sign in with a valid account"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Username letan, password demo123"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The reception desk opens, the user name and role are shown and the menu offers Patients and Reception only."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Patient list opened; menu = Patients, Reception; role badge \"Receptionist\" shown."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-1caba63121ad64b25c57",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-AUTH-02 | Sign in with a wrong password or empty fields",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-AUTH-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC01"
+                },
+                {
+                  "type": "title",
+                  "description": "Sign in with a wrong password or empty fields"
+                },
+                {
+                  "type": "input",
+                  "description": "Username letan with password \"wrong-password\"; then both fields empty"
+                },
+                {
+                  "type": "expected",
+                  "description": "No session is created. The message \"Wrong username or password\" or \"Required\" is displayed."
+                },
+                {
+                  "type": "actual",
+                  "description": "\"Wrong username or password\" displayed; with empty fields \"Required\" is displayed twice; still on the login page."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1653,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:15.726Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-AUTH-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC01"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Sign in with a wrong password or empty fields"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Username letan with password \"wrong-password\"; then both fields empty"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "No session is created. The message \"Wrong username or password\" or \"Required\" is displayed."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "\"Wrong username or password\" displayed; with empty fields \"Required\" is displayed twice; still on the login page."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-a76289c2c906b97e982b",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-AUTH-03 | Protected pages need a session; sign out ends it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-AUTH-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC01"
+                },
+                {
+                  "type": "title",
+                  "description": "Protected pages need a session; sign out ends it"
+                },
+                {
+                  "type": "input",
+                  "description": "Open /patients without signing in; then sign in and press \"Sign out\""
+                },
+                {
+                  "type": "expected",
+                  "description": "The anonymous visitor is sent to the login page; after \"Sign out\" the pages are closed again."
+                },
+                {
+                  "type": "actual",
+                  "description": "Login page shown for the anonymous visitor and again after signing out."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1330,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:17.386Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-AUTH-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC01"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Protected pages need a session; sign out ends it"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Open /patients without signing in; then sign in and press \"Sign out\""
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The anonymous visitor is sent to the login page; after \"Sign out\" the pages are closed again."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Login page shown for the anonymous visitor and again after signing out."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-24fefb653b28b839d6e4",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-PAT-01 | Create a patient with valid data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-PAT-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC02"
+                },
+                {
+                  "type": "title",
+                  "description": "Create a patient with valid data"
+                },
+                {
+                  "type": "input",
+                  "description": "Citizen ID (12 digits, unique), surname \"Do Thi\", given name, date of birth 29/02/2000, phone 0987654321"
+                },
+                {
+                  "type": "expected",
+                  "description": "The patient is saved with a generated patient ID (BN…) and the visit registration dialog opens."
+                },
+                {
+                  "type": "actual",
+                  "description": "Notification \"Patient BN00000157 created\"; the patient appears in the list with date of birth 29/02/2000."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3635,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:18.722Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-PAT-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC02"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Create a patient with valid data"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Citizen ID (12 digits, unique), surname \"Do Thi\", given name, date of birth 29/02/2000, phone 0987654321"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The patient is saved with a generated patient ID (BN…) and the visit registration dialog opens."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Notification \"Patient BN00000157 created\"; the patient appears in the list with date of birth 29/02/2000."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-42d8bf8d95d4ff3f72e9",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-PAT-02 | Patient form rejects invalid data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-PAT-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC02"
+                },
+                {
+                  "type": "title",
+                  "description": "Patient form rejects invalid data"
+                },
+                {
+                  "type": "input",
+                  "description": "Empty form; Citizen ID \"123\"; phone \"12ab\"; date of birth in the future"
+                },
+                {
+                  "type": "expected",
+                  "description": "Messages \"Citizen ID must be exactly 12 digits\", \"Phone number must have 8–15 digits\", \"Required\"; nothing is sent to the server."
+                },
+                {
+                  "type": "actual",
+                  "description": "All three messages displayed; a future date of birth is not accepted; 0 requests sent."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2732,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:22.363Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-PAT-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC02"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Patient form rejects invalid data"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Empty form; Citizen ID \"123\"; phone \"12ab\"; date of birth in the future"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Messages \"Citizen ID must be exactly 12 digits\", \"Phone number must have 8–15 digits\", \"Required\"; nothing is sent to the server."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "All three messages displayed; a future date of birth is not accepted; 0 requests sent."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-03c0d3a04f4171348cca",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-PAT-03 | Duplicate citizen ID is refused",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-PAT-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC02"
+                },
+                {
+                  "type": "title",
+                  "description": "Duplicate citizen ID is refused"
+                },
+                {
+                  "type": "input",
+                  "description": "Create a patient whose Citizen ID already exists"
+                },
+                {
+                  "type": "expected",
+                  "description": "HTTP 409 CCCD_EXISTS; the message \"This citizen ID already exists\" is shown and the form stays open."
+                },
+                {
+                  "type": "actual",
+                  "description": "Form stays open and shows \"This citizen ID already exists\" (409 CCCD_EXISTS)."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2634,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:25.101Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-PAT-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC02"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Duplicate citizen ID is refused"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Create a patient whose Citizen ID already exists"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "HTTP 409 CCCD_EXISTS; the message \"This citizen ID already exists\" is shown and the form stays open."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Form stays open and shows \"This citizen ID already exists\" (409 CCCD_EXISTS)."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-218a60eb76c924c3397c",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-PAT-04 | Search patients without accents, by Citizen ID and by patient ID",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-PAT-04"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC04"
+                },
+                {
+                  "type": "title",
+                  "description": "Search patients without accents, by Citizen ID and by patient ID"
+                },
+                {
+                  "type": "input",
+                  "description": "Name typed without accents and in lower case; the 12-digit Citizen ID; the patient ID; an unknown text"
+                },
+                {
+                  "type": "expected",
+                  "description": "The matching patient is listed each time; the unknown text gives an empty list."
+                },
+                {
+                  "type": "actual",
+                  "description": "Found by unaccented name, by Citizen ID and by patient ID; \"No data yet\" for an unknown text."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2587,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:27.742Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-PAT-04"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC04"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Search patients without accents, by Citizen ID and by patient ID"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Name typed without accents and in lower case; the 12-digit Citizen ID; the patient ID; an unknown text"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The matching patient is listed each time; the unknown text gives an empty list."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Found by unaccented name, by Citizen ID and by patient ID; \"No data yet\" for an unknown text."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-c5dc460efe59a0666ce1",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-PAT-05 | Update patient information",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-PAT-05"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC03"
+                },
+                {
+                  "type": "title",
+                  "description": "Update patient information"
+                },
+                {
+                  "type": "input",
+                  "description": "Change the address of an existing patient"
+                },
+                {
+                  "type": "expected",
+                  "description": "The new address is saved and shown on the patient file; the change is written to the audit log."
+                },
+                {
+                  "type": "actual",
+                  "description": "Address shown on the patient file; one UPDATE row exists in the audit log for this patient."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2357,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:30.333Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-PAT-05"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC03"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Update patient information"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Change the address of an existing patient"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The new address is saved and shown on the patient file; the change is written to the audit log."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Address shown on the patient file; one UPDATE row exists in the audit log for this patient."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-998bd264eec19996e327",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ENC-01 | Register a visit and receive a queue number",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ENC-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC06"
+                },
+                {
+                  "type": "title",
+                  "description": "Register a visit and receive a queue number"
+                },
+                {
+                  "type": "input",
+                  "description": "Patient, department \"Khoa Nội tổng quát\", chief complaint \"Fever\", priority flag set"
+                },
+                {
+                  "type": "expected",
+                  "description": "The encounter is created with code KBddmmyy-NOI-nnn and a queue number; status \"Registered\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Notification \"Encounter KB261220-TIM-011 registered, queue no. 11\"; queue row shows status \"Registered\" and the priority flag."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4977,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:32.698Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ENC-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC06"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Register a visit and receive a queue number"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Patient, department \"Khoa Nội tổng quát\", chief complaint \"Fever\", priority flag set"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The encounter is created with code KBddmmyy-NOI-nnn and a queue number; status \"Registered\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Notification \"Encounter KB261220-TIM-011 registered, queue no. 11\"; queue row shows status \"Registered\" and the priority flag."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-e445481baed76e7a324d",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ENC-02 | A second open visit in the same department and an expired insurance card are refused",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ENC-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC06"
+                },
+                {
+                  "type": "title",
+                  "description": "A second open visit in the same department and an expired insurance card are refused"
+                },
+                {
+                  "type": "input",
+                  "description": "Register a patient who already waits in \"Khoa Nội tổng quát\"; then register with an expired insurance card"
+                },
+                {
+                  "type": "expected",
+                  "description": "HTTP 409 OPEN_ENCOUNTER_EXISTS and HTTP 409 INSURANCE_INVALID with readable messages; a visit in another department without insurance succeeds."
+                },
+                {
+                  "type": "actual",
+                  "description": "Both refusals displayed; registration without insurance in the other department succeeded."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2742,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:37.689Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ENC-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC06"
+                    },
+                    {
+                      "type": "title",
+                      "description": "A second open visit in the same department and an expired insurance card are refused"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Register a patient who already waits in \"Khoa Nội tổng quát\"; then register with an expired insurance card"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "HTTP 409 OPEN_ENCOUNTER_EXISTS and HTTP 409 INSURANCE_INVALID with readable messages; a visit in another department without insurance succeeds."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Both refusals displayed; registration without insurance in the other department succeeded."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-2dac42cb5cb185ea1a50",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ENC-03 | Change an encounter that is not completed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ENC-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC08"
+                },
+                {
+                  "type": "title",
+                  "description": "Change an encounter that is not completed"
+                },
+                {
+                  "type": "input",
+                  "description": "Change the chief complaint and the room of a registered encounter"
+                },
+                {
+                  "type": "expected",
+                  "description": "The new values are saved and visible in the queue."
+                },
+                {
+                  "type": "actual",
+                  "description": "Queue row shows \"Severe headache\"; reopening the form shows room \"P.101\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4563,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:40.445Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ENC-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC08"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Change an encounter that is not completed"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Change the chief complaint and the room of a registered encounter"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The new values are saved and visible in the queue."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Queue row shows \"Severe headache\"; reopening the form shows room \"P.101\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-ab4400ab84b7f10571e9",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-PAT-06 | A deceased patient cannot be registered for a new visit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-PAT-06"
+                },
+                {
+                  "type": "uc",
+                  "description": "Patient status"
+                },
+                {
+                  "type": "title",
+                  "description": "A deceased patient cannot be registered for a new visit"
+                },
+                {
+                  "type": "input",
+                  "description": "Patient whose last encounter ended with the disposition \"Death\""
+                },
+                {
+                  "type": "expected",
+                  "description": "The patient is shown as Deceased; \"Register visit\" is not offered; the API answers 409 PATIENT_DECEASED."
+                },
+                {
+                  "type": "actual",
+                  "description": "List and file show \"Deceased\"; no \"Register visit\" button; POST /api/encounters → 409 PATIENT_DECEASED."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:45.022Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-PAT-06"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Patient status"
+                    },
+                    {
+                      "type": "title",
+                      "description": "A deceased patient cannot be registered for a new visit"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Patient whose last encounter ended with the disposition \"Death\""
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The patient is shown as Deceased; \"Register visit\" is not offered; the API answers 409 PATIENT_DECEASED."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "List and file show \"Deceased\"; no \"Register visit\" button; POST /api/encounters → 409 PATIENT_DECEASED."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4ecd5b2befb772f85bf0-d4cee358116a0376be55",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "02-nurse.spec.ts",
+      "file": "02-nurse.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-VIT-01 | Record vital signs including SpO2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-VIT-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC11"
+                },
+                {
+                  "type": "title",
+                  "description": "Record vital signs including SpO2"
+                },
+                {
+                  "type": "input",
+                  "description": "Pulse 78, BP 110/70, temperature 37 °C, respiratory rate 18, height 170 cm, weight 60 kg, SpO2 97 %"
+                },
+                {
+                  "type": "expected",
+                  "description": "BMI 20.8 is calculated; the encounter moves from \"Registered\" to \"Waiting for Examination\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "BMI field shows 20.8; queue status becomes \"Waiting for Examination\"; the vitals table lists 110/70, BMI 20.8, SpO2 97."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4119,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:47.872Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-VIT-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC11"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Record vital signs including SpO2"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Pulse 78, BP 110/70, temperature 37 °C, respiratory rate 18, height 170 cm, weight 60 kg, SpO2 97 %"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "BMI 20.8 is calculated; the encounter moves from \"Registered\" to \"Waiting for Examination\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "BMI field shows 20.8; queue status becomes \"Waiting for Examination\"; the vitals table lists 110/70, BMI 20.8, SpO2 97."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "259cfbd0a66b596000f8-7f842f6a98729a85f5d5",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-VIT-02 | Vital signs outside the allowed ranges are refused",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-VIT-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC11"
+                },
+                {
+                  "type": "title",
+                  "description": "Vital signs outside the allowed ranges are refused"
+                },
+                {
+                  "type": "input",
+                  "description": "Empty form; pulse 999; diastolic 120 with systolic 110; SpO2 120"
+                },
+                {
+                  "type": "expected",
+                  "description": "Messages \"Between 20 and 250\", \"Must be lower than systolic\" and \"Between 50 and 100\"; nothing is sent to the server."
+                },
+                {
+                  "type": "actual",
+                  "description": "Seven \"Between …\" messages for the empty form; for the second attempt the three messages are displayed; 0 requests sent."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3754,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:52.006Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-VIT-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC11"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Vital signs outside the allowed ranges are refused"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Empty form; pulse 999; diastolic 120 with systolic 110; SpO2 120"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Messages \"Between 20 and 250\", \"Must be lower than systolic\" and \"Between 50 and 100\"; nothing is sent to the server."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Seven \"Between …\" messages for the empty form; for the second attempt the three messages are displayed; 0 requests sent."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "259cfbd0a66b596000f8-7b3dcaec9570251c60d1",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-VIT-03 | Correct a recorded set of vital signs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-VIT-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC12"
+                },
+                {
+                  "type": "title",
+                  "description": "Correct a recorded set of vital signs"
+                },
+                {
+                  "type": "input",
+                  "description": "Change the weight to 75.5 kg and the temperature to 37.8 °C"
+                },
+                {
+                  "type": "expected",
+                  "description": "The table shows the new values and the BMI 26.1; the temperature above 37.5 °C is highlighted."
+                },
+                {
+                  "type": "actual",
+                  "description": "Row shows weight 75.5, temperature 37.8 and BMI 26.1; the date filter hides and shows the row correctly."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2277,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:55.782Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-VIT-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC12"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Correct a recorded set of vital signs"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Change the weight to 75.5 kg and the temperature to 37.8 °C"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The table shows the new values and the BMI 26.1; the temperature above 37.5 °C is highlighted."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Row shows weight 75.5, temperature 37.8 and BMI 26.1; the date filter hides and shows the row correctly."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "259cfbd0a66b596000f8-fb463574296b32fe63c3",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-HIS-01 | Add medical history: personal, habit and allergy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-HIS-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC21"
+                },
+                {
+                  "type": "title",
+                  "description": "Add medical history: personal, habit and allergy"
+                },
+                {
+                  "type": "input",
+                  "description": "Personal history \"Hypertension for 5 years\" (ICD-10 I10); habit \"Smoking\"; allergy needs an active ingredient (Ibuprofen)"
+                },
+                {
+                  "type": "expected",
+                  "description": "Each entry is listed under its category; an allergy without an ingredient is refused with \"Required\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Three rows listed: personal (I10), habit, allergy (Ibuprofen). Last notification: \"Saved\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8574,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:41:58.079Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-HIS-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC21"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Add medical history: personal, habit and allergy"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Personal history \"Hypertension for 5 years\" (ICD-10 I10); habit \"Smoking\"; allergy needs an active ingredient (Ibuprofen)"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Each entry is listed under its category; an allergy without an ingredient is refused with \"Required\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Three rows listed: personal (I10), habit, allergy (Ibuprofen). Last notification: \"Saved\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "259cfbd0a66b596000f8-9fda7ed444f784ca7976",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "03-doctor.spec.ts",
+      "file": "03-doctor.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-EXAM-01 | Start the examination and save the clinical findings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-EXAM-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC14, UC15"
+                },
+                {
+                  "type": "title",
+                  "description": "Start the examination and save the clinical findings"
+                },
+                {
+                  "type": "input",
+                  "description": "Press \"Start exam\"; symptoms \"Headache for 2 days\"; findings \"Alert, normal contact\"; treatment plan"
+                },
+                {
+                  "type": "expected",
+                  "description": "The status becomes \"In Progress\" with the doctor as attending doctor; the findings are saved (\"Saved\")."
+                },
+                {
+                  "type": "actual",
+                  "description": "Status \"In Progress\"; after a reload the three examination fields still hold the saved text."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4651,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:06.698Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-EXAM-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC14, UC15"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Start the examination and save the clinical findings"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Press \"Start exam\"; symptoms \"Headache for 2 days\"; findings \"Alert, normal contact\"; treatment plan"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The status becomes \"In Progress\" with the doctor as attending doctor; the findings are saved (\"Saved\")."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Status \"In Progress\"; after a reload the three examination fields still hold the saved text."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-b05f157e05002f8c1ccf",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-EXAM-02 | Two users edit the same examination: the second save is refused (optimistic locking)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-EXAM-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC15"
+                },
+                {
+                  "type": "title",
+                  "description": "Two users edit the same examination: the second save is refused (optimistic locking)"
+                },
+                {
+                  "type": "input",
+                  "description": "Window A and window B open the same examination; A saves first, then B saves its own text"
+                },
+                {
+                  "type": "expected",
+                  "description": "HTTP 409 STALE_VERSION; B sees \"Someone else changed this data. Reload and try again\" and A's text is not overwritten."
+                },
+                {
+                  "type": "actual",
+                  "description": "Window B shows \"Someone else changed this data. Reload and try again\" and reloads window A's text."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4649,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:11.375Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-EXAM-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC15"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Two users edit the same examination: the second save is refused (optimistic locking)"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Window A and window B open the same examination; A saves first, then B saves its own text"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "HTTP 409 STALE_VERSION; B sees \"Someone else changed this data. Reload and try again\" and A's text is not overwritten."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Window B shows \"Someone else changed this data. Reload and try again\" and reloads window A's text."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-17d5bd0e57524f2bf8d7",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-DX-01 | Add diagnoses with the ICD-10 catalog and switch the primary diagnosis",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-DX-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC16, UC17, UC18"
+                },
+                {
+                  "type": "title",
+                  "description": "Add diagnoses with the ICD-10 catalog and switch the primary diagnosis"
+                },
+                {
+                  "type": "input",
+                  "description": "Add J00 (first one becomes primary), then I10 as primary; search \"hypertension\"; add a note to J00"
+                },
+                {
+                  "type": "expected",
+                  "description": "Only one primary diagnosis exists at any time (marked with a star); the search narrows the list; the note is saved."
+                },
+                {
+                  "type": "actual",
+                  "description": "Star shown only next to I10 after it was made primary; filter \"hypertension\" lists one row; J00 row shows the note."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6885,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:16.053Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-DX-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC16, UC17, UC18"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Add diagnoses with the ICD-10 catalog and switch the primary diagnosis"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Add J00 (first one becomes primary), then I10 as primary; search \"hypertension\"; add a note to J00"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Only one primary diagnosis exists at any time (marked with a star); the search narrows the list; the note is saved."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Star shown only next to I10 after it was made primary; filter \"hypertension\" lists one row; J00 row shows the note."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-34b1d122e7eb2c29c834",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-RX-01 | Prescribe drugs (drug, dose, quantity, usage instructions)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RX-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC25, UC27"
+                },
+                {
+                  "type": "title",
+                  "description": "Prescribe drugs (drug, dose, quantity, usage instructions)"
+                },
+                {
+                  "type": "input",
+                  "description": "Amlodipin, dose \"1 tablet\", quantity 30, usage \"Take in the morning\"; optional days 30; a second drug Paracetamol"
+                },
+                {
+                  "type": "expected",
+                  "description": "The prescription is saved with status \"Ordered\" and lists both lines with their usage instructions; no diagnosis has to be chosen."
+                },
+                {
+                  "type": "actual",
+                  "description": "One card with status \"Ordered\" and two lines, each with its usage instructions."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5325,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:22.971Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RX-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC25, UC27"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Prescribe drugs (drug, dose, quantity, usage instructions)"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Amlodipin, dose \"1 tablet\", quantity 30, usage \"Take in the morning\"; optional days 30; a second drug Paracetamol"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The prescription is saved with status \"Ordered\" and lists both lines with their usage instructions; no diagnosis has to be chosen."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "One card with status \"Ordered\" and two lines, each with its usage instructions."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-8ac28f1c8458ba662247",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-RX-02 | A prescription line needs a drug and usage instructions",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RX-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC25"
+                },
+                {
+                  "type": "title",
+                  "description": "A prescription line needs a drug and usage instructions"
+                },
+                {
+                  "type": "input",
+                  "description": "Save the prescription form without a drug and without usage instructions"
+                },
+                {
+                  "type": "expected",
+                  "description": "Two \"Required\" messages are displayed; the quantity field never keeps a value below 1; nothing is saved."
+                },
+                {
+                  "type": "actual",
+                  "description": "Two \"Required\" messages (drug, usage instructions); quantity 0 is corrected to 1; no prescription card exists."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3292,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:28.321Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RX-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC25"
+                    },
+                    {
+                      "type": "title",
+                      "description": "A prescription line needs a drug and usage instructions"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Save the prescription form without a drug and without usage instructions"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Two \"Required\" messages are displayed; the quantity field never keeps a value below 1; nothing is saved."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Two \"Required\" messages (drug, usage instructions); quantity 0 is corrected to 1; no prescription card exists."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-c61c730c95277f7e5c91",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-RX-03 | Cancel a prescription: Ordered → Cancelled, then it can no longer be changed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RX-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "Prescription state diagram"
+                },
+                {
+                  "type": "title",
+                  "description": "Cancel a prescription: Ordered → Cancelled, then it can no longer be changed"
+                },
+                {
+                  "type": "input",
+                  "description": "Press \"Cancel\" on an ordered prescription and confirm; then try to edit it through the API"
+                },
+                {
+                  "type": "expected",
+                  "description": "The card shows \"Cancelled\" without Edit/Cancel buttons; PUT answers 409 PRESCRIPTION_CANCELLED; cancelling again answers 409."
+                },
+                {
+                  "type": "actual",
+                  "description": "Card marked \"Cancelled\" with no buttons; PUT → 409 PRESCRIPTION_CANCELLED; second cancel → 409."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4758,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:31.656Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RX-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Prescription state diagram"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Cancel a prescription: Ordered → Cancelled, then it can no longer be changed"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Press \"Cancel\" on an ordered prescription and confirm; then try to edit it through the API"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The card shows \"Cancelled\" without Edit/Cancel buttons; PUT answers 409 PRESCRIPTION_CANCELLED; cancelling again answers 409."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Card marked \"Cancelled\" with no buttons; PUT → 409 PRESCRIPTION_CANCELLED; second cancel → 409."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-fe9c14c0d049e0d8978f",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ORD-01 | Order laboratory tests; the encounter waits for the results",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ORD-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC31, UC32"
+                },
+                {
+                  "type": "title",
+                  "description": "Order laboratory tests; the encounter waits for the results"
+                },
+                {
+                  "type": "input",
+                  "description": "Services XN002 and XN009 chosen from the service catalog"
+                },
+                {
+                  "type": "expected",
+                  "description": "Two orders with status \"Ordered\"; the encounter status becomes \"Waiting for Test Results\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Two rows with status \"Ordered\"; encounter badge \"Waiting for Test Results\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3708,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:36.471Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ORD-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC31, UC32"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Order laboratory tests; the encounter waits for the results"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Services XN002 and XN009 chosen from the service catalog"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Two orders with status \"Ordered\"; the encounter status becomes \"Waiting for Test Results\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Two rows with status \"Ordered\"; encounter badge \"Waiting for Test Results\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-e92b3bd3acb0730f22e8",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ORD-02 | Update an order while it is Ordered, then cancel it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ORD-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC33, Order state diagram"
+                },
+                {
+                  "type": "title",
+                  "description": "Update an order while it is Ordered, then cancel it"
+                },
+                {
+                  "type": "input",
+                  "description": "Change the service of an ordered test and add a clinical note; then cancel both orders"
+                },
+                {
+                  "type": "expected",
+                  "description": "The change is saved while the status is Ordered; both orders become \"Cancelled\" and the encounter returns to \"Test Results Under Review\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Order edited (note shown); both orders \"Cancelled\"; encounter status \"Test Results Under Review\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4615,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:40.206Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ORD-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC33, Order state diagram"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Update an order while it is Ordered, then cancel it"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Change the service of an ordered test and add a clinical note; then cancel both orders"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The change is saved while the status is Ordered; both orders become \"Cancelled\" and the encounter returns to \"Test Results Under Review\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Order edited (note shown); both orders \"Cancelled\"; encounter status \"Test Results Under Review\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-e8462e7c376cdc361b47",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-DISP-01 | Disposition is refused while the diagnosis, the orders or the prescription are missing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-DISP-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC66"
+                },
+                {
+                  "type": "title",
+                  "description": "Disposition is refused while the diagnosis, the orders or the prescription are missing"
+                },
+                {
+                  "type": "input",
+                  "description": "Confirm \"Admission\" without a final diagnosis; with an open order; confirm \"Discharge with prescription\" without prescription"
+                },
+                {
+                  "type": "expected",
+                  "description": "HTTP 409 FINAL_DIAGNOSIS_REQUIRED, OPEN_ORDERS and PRESCRIPTION_REQUIRED with readable messages; nothing is stored."
+                },
+                {
+                  "type": "actual",
+                  "description": "The three readable messages were displayed in turn; the encounter is still open."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4895,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:44.865Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-DISP-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC66"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Disposition is refused while the diagnosis, the orders or the prescription are missing"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Confirm \"Admission\" without a final diagnosis; with an open order; confirm \"Discharge with prescription\" without prescription"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "HTTP 409 FINAL_DIAGNOSIS_REQUIRED, OPEN_ORDERS and PRESCRIPTION_REQUIRED with readable messages; nothing is stored."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "The three readable messages were displayed in turn; the encounter is still open."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-8de8a48cd90aa16c8892",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-DISP-02 | Confirm several dispositions: the record is closed and locked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-DISP-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC65, UC66"
+                },
+                {
+                  "type": "title",
+                  "description": "Confirm several dispositions: the record is closed and locked"
+                },
+                {
+                  "type": "input",
+                  "description": "Transfer to \"Khoa Tim mạch\" and follow-up appointment in 14 days with a note"
+                },
+                {
+                  "type": "expected",
+                  "description": "Both dispositions are stored; status \"Completed\"; the record is locked for other roles and other doctors; the attending doctor can still correct it."
+                },
+                {
+                  "type": "actual",
+                  "description": "Status \"Completed\"; both dispositions listed; another doctor and the nurse have no editing controls."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8245,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:49.808Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-DISP-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC65, UC66"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Confirm several dispositions: the record is closed and locked"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Transfer to \"Khoa Tim mạch\" and follow-up appointment in 14 days with a note"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Both dispositions are stored; status \"Completed\"; the record is locked for other roles and other doctors; the attending doctor can still correct it."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Status \"Completed\"; both dispositions listed; another doctor and the nurse have no editing controls."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-f10e436443736f826b96",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-DISP-03 | Disposition \"Death\" changes the patient status to Deceased",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-DISP-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC66, Patient state diagram"
+                },
+                {
+                  "type": "title",
+                  "description": "Disposition \"Death\" changes the patient status to Deceased"
+                },
+                {
+                  "type": "input",
+                  "description": "Confirm the disposition \"Death\" for a patient with a final diagnosis"
+                },
+                {
+                  "type": "expected",
+                  "description": "The patient file shows the status \"Deceased\"; \"Death\" cannot be combined with another disposition."
+                },
+                {
+                  "type": "actual",
+                  "description": "\"Admission\" is unchecked when \"Death\" is chosen; the patient file shows the badge \"Deceased\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3521,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:42:58.121Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-DISP-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC66, Patient state diagram"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Disposition \"Death\" changes the patient status to Deceased"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Confirm the disposition \"Death\" for a patient with a final diagnosis"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The patient file shows the status \"Deceased\"; \"Death\" cannot be combined with another disposition."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "\"Admission\" is unchecked when \"Death\" is chosen; the patient file shows the badge \"Deceased\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-949140ae348694f96687",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-REC-01 | Overall medical record and patient statistics with SpO2 chart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-REC-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC59–UC63"
+                },
+                {
+                  "type": "title",
+                  "description": "Overall medical record and patient statistics with SpO2 chart"
+                },
+                {
+                  "type": "input",
+                  "description": "Open the patient file of a patient with a completed encounter, a lab order, a prescription and five vital-sign measurements incl. SpO2 over four weeks"
+                },
+                {
+                  "type": "expected",
+                  "description": "The record lists diagnoses, vitals, prescription and orders; the statistics tab shows the counters (1 encounter, 1 order, 1 prescription) and the line charts of the five measurements including SpO2."
+                },
+                {
+                  "type": "actual",
+                  "description": "Counters 1 / 1 / 1; three line charts with five points each (blood pressure and pulse, temperature and BMI, SpO2)."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5864,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:01.718Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-REC-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC59–UC63"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Overall medical record and patient statistics with SpO2 chart"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Open the patient file of a patient with a completed encounter, a lab order, a prescription and five vital-sign measurements incl. SpO2 over four weeks"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The record lists diagnoses, vitals, prescription and orders; the statistics tab shows the counters (1 encounter, 1 order, 1 prescription) and the line charts of the five measurements including SpO2."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Counters 1 / 1 / 1; three line charts with five points each (blood pressure and pulse, temperature and BMI, SpO2)."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "767f632bf55cf521e3c1-db9aa386fe6d394e203f",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "04-paraclinical.spec.ts",
+      "file": "04-paraclinical.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-LAB-01 | The worklist shows only the unit's own orders; receiving an order opens the result page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-LAB-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC36, UC37"
+                },
+                {
+                  "type": "title",
+                  "description": "The worklist shows only the unit's own orders; receiving an order opens the result page"
+                },
+                {
+                  "type": "input",
+                  "description": "Orders XN002 (laboratory) and HA001 (imaging) for one patient; laboratory staff searches the patient and presses \"Receive\""
+                },
+                {
+                  "type": "expected",
+                  "description": "Only the laboratory order is listed (\"Ordered\"); after \"Receive\" the result entry page opens with the Glucose parameter."
+                },
+                {
+                  "type": "actual",
+                  "description": "One row (the X-ray is hidden); status \"Ordered\"; after \"Receive\" the result page shows the Glucose input and a disabled \"Submit result\" button."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:07.666Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-LAB-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC36, UC37"
+                    },
+                    {
+                      "type": "title",
+                      "description": "The worklist shows only the unit's own orders; receiving an order opens the result page"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Orders XN002 (laboratory) and HA001 (imaging) for one patient; laboratory staff searches the patient and presses \"Receive\""
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Only the laboratory order is listed (\"Ordered\"); after \"Receive\" the result entry page opens with the Glucose parameter."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "One row (the X-ray is hidden); status \"Ordered\"; after \"Receive\" the result page shows the Glucose input and a disabled \"Submit result\" button."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e86964a7def612061968-96ab01219e567630c170",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-LAB-02 | Enter laboratory values: flags are calculated and a draft moves the order to In progress",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-LAB-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC42, UC43, UC46"
+                },
+                {
+                  "type": "title",
+                  "description": "Enter laboratory values: flags are calculated and a draft moves the order to In progress"
+                },
+                {
+                  "type": "input",
+                  "description": "Glucose 5.1 (reference range 3.9–6.4), then 11.3; the same parameter twice; \"Save draft\""
+                },
+                {
+                  "type": "expected",
+                  "description": "Flag \"Normal\" for 5.1 and \"High\" for 11.3; a duplicate parameter is refused (422 DUPLICATE_TEST_PARAMETER); the draft sets the order to \"In progress\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Flags \"Normal\" then \"High\"; \"Each test parameter can appear once\" for the duplicate; status \"In progress\" after the draft."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3970,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:12.700Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-LAB-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC42, UC43, UC46"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Enter laboratory values: flags are calculated and a draft moves the order to In progress"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Glucose 5.1 (reference range 3.9–6.4), then 11.3; the same parameter twice; \"Save draft\""
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Flag \"Normal\" for 5.1 and \"High\" for 11.3; a duplicate parameter is refused (422 DUPLICATE_TEST_PARAMETER); the draft sets the order to \"In progress\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Flags \"Normal\" then \"High\"; \"Each test parameter can appear once\" for the duplicate; status \"In progress\" after the draft."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e86964a7def612061968-3753eed9e28047615fc3",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ORD-03 | A received order can be cancelled but not edited; an order in progress can no longer be cancelled",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ORD-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "Order state diagram"
+                },
+                {
+                  "type": "title",
+                  "description": "A received order can be cancelled but not edited; an order in progress can no longer be cancelled"
+                },
+                {
+                  "type": "input",
+                  "description": "Doctor looks at an order after the staff received it, and after the staff saved a draft"
+                },
+                {
+                  "type": "expected",
+                  "description": "Received: \"Edit\" is hidden, \"Cancel\" is offered. In progress: neither is offered and the draft result is invisible to the doctor."
+                },
+                {
+                  "type": "actual",
+                  "description": "Received: only \"Cancel\"; In progress: no buttons, draft hidden (\"No result yet\"); API cancel → 409 ORDER_NOT_CANCELLABLE."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3134,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:16.711Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ORD-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Order state diagram"
+                    },
+                    {
+                      "type": "title",
+                      "description": "A received order can be cancelled but not edited; an order in progress can no longer be cancelled"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Doctor looks at an order after the staff received it, and after the staff saved a draft"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Received: \"Edit\" is hidden, \"Cancel\" is offered. In progress: neither is offered and the draft result is invisible to the doctor."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Received: only \"Cancel\"; In progress: no buttons, draft hidden (\"No result yet\"); API cancel → 409 ORDER_NOT_CANCELLABLE."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e86964a7def612061968-68bbd792878c65611eb4",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-LAB-03 | Submit the laboratory result, the doctor reads it, the staff corrects it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-LAB-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC42, UC44, UC34"
+                },
+                {
+                  "type": "title",
+                  "description": "Submit the laboratory result, the doctor reads it, the staff corrects it"
+                },
+                {
+                  "type": "input",
+                  "description": "Submit Glucose 5.1 with a comment; the doctor opens \"View result\"; the staff corrects the value to 11.3"
+                },
+                {
+                  "type": "expected",
+                  "description": "Order status \"Completed\"; the doctor sees the value and its flag; after the correction the doctor sees 11.3 \"High\" and the status stays \"Completed\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Doctor sees 5.1 \"Normal\" with the comment; after the correction 11.3 \"High\"; the order stays \"Completed\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6726,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:19.896Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-LAB-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC42, UC44, UC34"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Submit the laboratory result, the doctor reads it, the staff corrects it"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Submit Glucose 5.1 with a comment; the doctor opens \"View result\"; the staff corrects the value to 11.3"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Order status \"Completed\"; the doctor sees the value and its flag; after the correction the doctor sees 11.3 \"High\" and the status stays \"Completed\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Doctor sees 5.1 \"Normal\" with the comment; after the correction 11.3 \"High\"; the order stays \"Completed\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e86964a7def612061968-c3d2dfd8ef761ae505e8",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-IMG-01 | Upload imaging images, write the conclusion and submit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-IMG-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC38, UC39"
+                },
+                {
+                  "type": "title",
+                  "description": "Upload imaging images, write the conclusion and submit"
+                },
+                {
+                  "type": "input",
+                  "description": "Two PNG images and one PDF; conclusion \"Heart size is normal.\"; the first attempt has a conclusion but no image"
+                },
+                {
+                  "type": "expected",
+                  "description": "\"Submit result\" stays disabled until an image and a conclusion exist; after submission the order is \"Completed\" and the doctor sees the images and the conclusion."
+                },
+                {
+                  "type": "actual",
+                  "description": "Submit disabled without images; enabled with images; doctor sees the conclusion and the 160 px wide image; order \"Completed\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11123,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:26.693Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-IMG-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC38, UC39"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Upload imaging images, write the conclusion and submit"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Two PNG images and one PDF; conclusion \"Heart size is normal.\"; the first attempt has a conclusion but no image"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "\"Submit result\" stays disabled until an image and a conclusion exist; after submission the order is \"Completed\" and the doctor sees the images and the conclusion."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Submit disabled without images; enabled with images; doctor sees the conclusion and the 160 px wide image; order \"Completed\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e86964a7def612061968-db8c35eb4f0454783a8c",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-IMG-02 | Reject unsupported and oversized files",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-IMG-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC39"
+                },
+                {
+                  "type": "title",
+                  "description": "Reject unsupported and oversized files"
+                },
+                {
+                  "type": "input",
+                  "description": "A .txt file; a PNG of 11 MB"
+                },
+                {
+                  "type": "expected",
+                  "description": "422 UNSUPPORTED_FILE \"Only JPG, PNG or PDF files are accepted\" and 422 FILE_TOO_LARGE \"The file exceeds 10MB\"; nothing is stored."
+                },
+                {
+                  "type": "actual",
+                  "description": "Both refusal messages displayed; no image thumbnail was added."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6416,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:37.885Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-IMG-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC39"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Reject unsupported and oversized files"
+                    },
+                    {
+                      "type": "input",
+                      "description": "A .txt file; a PNG of 11 MB"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "422 UNSUPPORTED_FILE \"Only JPG, PNG or PDF files are accepted\" and 422 FILE_TOO_LARGE \"The file exceeds 10MB\"; nothing is stored."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Both refusal messages displayed; no image thumbnail was added."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e86964a7def612061968-fbbb0ea0c8c1f88275ed",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "05-admin.spec.ts",
+      "file": "05-admin.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-ACC-01 | Create an account; the new user can sign in with the assigned role and department",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ACC-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC48"
+                },
+                {
+                  "type": "title",
+                  "description": "Create an account; the new user can sign in with the assigned role and department"
+                },
+                {
+                  "type": "input",
+                  "description": "Username new nurse, full name, role Nurse, department \"Khoa Nhi\", password matkhau1"
+                },
+                {
+                  "type": "expected",
+                  "description": "The account is listed as Active; signing in shows \"Nurse · Khoa Nhi\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "Row shows status \"Active\"; after signing in the user box reads \"Nurse · Khoa Nhi\"."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4549,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:44.374Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ACC-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC48"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Create an account; the new user can sign in with the assigned role and department"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Username new nurse, full name, role Nurse, department \"Khoa Nhi\", password matkhau1"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The account is listed as Active; signing in shows \"Nurse · Khoa Nhi\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Row shows status \"Active\"; after signing in the user box reads \"Nurse · Khoa Nhi\"."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f5920e3a10c2cb039c8-ba1ae9cc28c69dd0d2ba",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ACC-02 | Account form validation and duplicate username",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ACC-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC48"
+                },
+                {
+                  "type": "title",
+                  "description": "Account form validation and duplicate username"
+                },
+                {
+                  "type": "input",
+                  "description": "Username with accents and 3-character password; paraclinical role without type; existing username \"letan\""
+                },
+                {
+                  "type": "expected",
+                  "description": "Messages for the username, the password, the missing type and 409 USERNAME_EXISTS \"This username already exists\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "All validation messages displayed; \"This username already exists\" for the duplicate; the form stays open."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3365,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:48.979Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ACC-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC48"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Account form validation and duplicate username"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Username with accents and 3-character password; paraclinical role without type; existing username \"letan\""
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Messages for the username, the password, the missing type and 409 USERNAME_EXISTS \"This username already exists\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "All validation messages displayed; \"This username already exists\" for the duplicate; the form stays open."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f5920e3a10c2cb039c8-a9d7ab4267112998ec70",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ACC-03 | Lock an account: it can no longer sign in, be edited or be unlocked (final state)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ACC-03"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC49, UC50, Account state diagram"
+                },
+                {
+                  "type": "title",
+                  "description": "Lock an account: it can no longer sign in, be edited or be unlocked (final state)"
+                },
+                {
+                  "type": "input",
+                  "description": "Admin locks a nurse account while the nurse is signed in; the nurse signs in again; admin tries to edit the locked account"
+                },
+                {
+                  "type": "expected",
+                  "description": "The nurse is signed out and gets \"This account is locked\"; the row has no Edit/Unlock buttons; PUT answers 409 ACCOUNT_LOCKED_READONLY."
+                },
+                {
+                  "type": "actual",
+                  "description": "The nurse is sent to the login page and sees \"This account is locked\"; no buttons on the row; PUT → 409 ACCOUNT_LOCKED_READONLY; unlock route does not exist."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4710,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:52.422Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ACC-03"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC49, UC50, Account state diagram"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Lock an account: it can no longer sign in, be edited or be unlocked (final state)"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Admin locks a nurse account while the nurse is signed in; the nurse signs in again; admin tries to edit the locked account"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The nurse is signed out and gets \"This account is locked\"; the row has no Edit/Unlock buttons; PUT answers 409 ACCOUNT_LOCKED_READONLY."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "The nurse is sent to the login page and sees \"This account is locked\"; no buttons on the row; PUT → 409 ACCOUNT_LOCKED_READONLY; unlock route does not exist."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f5920e3a10c2cb039c8-1f5d9f5446e5991c75f0",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-ACC-04 | An administrator cannot lock or demote their own account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-ACC-04"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC49, UC50"
+                },
+                {
+                  "type": "title",
+                  "description": "An administrator cannot lock or demote their own account"
+                },
+                {
+                  "type": "input",
+                  "description": "Admin opens the own row; tries to change the own role to Doctor"
+                },
+                {
+                  "type": "expected",
+                  "description": "No \"Lock\" button on the own row; 409 CANNOT_DEMOTE_SELF \"You cannot change your own role or lock yourself\"."
+                },
+                {
+                  "type": "actual",
+                  "description": "No \"Lock\" button on the own row; the role change is refused with the message above."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1113,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:57.186Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-ACC-04"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC49, UC50"
+                    },
+                    {
+                      "type": "title",
+                      "description": "An administrator cannot lock or demote their own account"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Admin opens the own row; tries to change the own role to Doctor"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "No \"Lock\" button on the own row; 409 CANNOT_DEMOTE_SELF \"You cannot change your own role or lock yourself\"."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "No \"Lock\" button on the own row; the role change is refused with the message above."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f5920e3a10c2cb039c8-d62c5bb310e0eda2b0a4",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-RPT-01 | Reports follow the chosen date range",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RPT-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "UC55–UC58"
+                },
+                {
+                  "type": "title",
+                  "description": "Reports follow the chosen date range"
+                },
+                {
+                  "type": "input",
+                  "description": "Open the reports page (last 14 days), then choose today only"
+                },
+                {
+                  "type": "expected",
+                  "description": "Totals, \"Encounters per day\", \"Encounters per department\" and \"Most ordered paraclinical services\" are displayed; today's total is smaller than the 14-day total."
+                },
+                {
+                  "type": "actual",
+                  "description": "14-day total 216; today's total 170."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2020,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:43:58.319Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RPT-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "UC55–UC58"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Reports follow the chosen date range"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Open the reports page (last 14 days), then choose today only"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Totals, \"Encounters per day\", \"Encounters per department\" and \"Most ordered paraclinical services\" are displayed; today's total is smaller than the 14-day total."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "14-day total 216; today's total 170."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f5920e3a10c2cb039c8-cfd21d569fbcb5b148cf",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-AUD-01 | The audit log shows who changed what, filtered by entity and ID",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-AUD-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "Audit trail"
+                },
+                {
+                  "type": "title",
+                  "description": "The audit log shows who changed what, filtered by entity and ID"
+                },
+                {
+                  "type": "input",
+                  "description": "Filter: entity \"Encounter\", ID of an encounter that was registered, measured and examined"
+                },
+                {
+                  "type": "expected",
+                  "description": "Three rows: Create by letan, Update by dieuduong (vital signs) and Update by the doctor, newest first; an unknown ID gives an empty list."
+                },
+                {
+                  "type": "actual",
+                  "description": "Three rows (Update, Update by dieuduong, Create by letan); \"No data yet\" for ID 999999."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3689,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:44:00.390Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-AUD-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Audit trail"
+                    },
+                    {
+                      "type": "title",
+                      "description": "The audit log shows who changed what, filtered by entity and ID"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Filter: entity \"Encounter\", ID of an encounter that was registered, measured and examined"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Three rows: Create by letan, Update by dieuduong (vital signs) and Update by the doctor, newest first; an unknown ID gives an empty list."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Three rows (Update, Update by dieuduong, Create by letan); \"No data yet\" for ID 999999."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f5920e3a10c2cb039c8-cb3d359e0fcf0ce26b8c",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "06-access.spec.ts",
+      "file": "06-access.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-RBAC-01 | Each role sees only its own menu",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RBAC-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "Role-based access control"
+                },
+                {
+                  "type": "title",
+                  "description": "Each role sees only its own menu"
+                },
+                {
+                  "type": "input",
+                  "description": "Sign in as receptionist, nurse, doctor, laboratory staff, imaging staff and administrator"
+                },
+                {
+                  "type": "expected",
+                  "description": "Receptionist: Reception, Patients. Nurse: Vitals queue, Patients. Doctor: Exam queue, Patients. Staff: own worklist. Administrator: Reports, Accounts, Audit log."
+                },
+                {
+                  "type": "actual",
+                  "description": "letan: Reception, Patients; dieuduong: Vitals queue, Patients; bsnoi: Exam queue, Patients; ktvxn: Order worklist – Laboratory; ktvcdha: Order worklist – Imaging; admin: Reports, Accounts, Audit log."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7715,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:44:04.199Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RBAC-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Role-based access control"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Each role sees only its own menu"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Sign in as receptionist, nurse, doctor, laboratory staff, imaging staff and administrator"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Receptionist: Reception, Patients. Nurse: Vitals queue, Patients. Doctor: Exam queue, Patients. Staff: own worklist. Administrator: Reports, Accounts, Audit log."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "letan: Reception, Patients; dieuduong: Vitals queue, Patients; bsnoi: Exam queue, Patients; ktvxn: Order worklist – Laboratory; ktvcdha: Order worklist – Imaging; admin: Reports, Accounts, Audit log."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e365e57e51d1cd51df99-fce71b747ca28abc9a87",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-RBAC-02 | Forbidden pages and API calls are refused",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RBAC-02"
+                },
+                {
+                  "type": "uc",
+                  "description": "Role-based access control"
+                },
+                {
+                  "type": "title",
+                  "description": "Forbidden pages and API calls are refused"
+                },
+                {
+                  "type": "input",
+                  "description": "A nurse opens /accounts and /reports; calls GET /api/accounts and POST /api/encounters/1/prescriptions; an anonymous call to GET /api/patients"
+                },
+                {
+                  "type": "expected",
+                  "description": "The pages redirect to the nurse's own queue; the API answers 403 FORBIDDEN for the nurse and 401 UNAUTHENTICATED without a token."
+                },
+                {
+                  "type": "actual",
+                  "description": "Both pages redirect to \"Vitals queue\"; GET /api/accounts → 403 FORBIDDEN; POST prescriptions → 403; anonymous GET /api/patients → 401 UNAUTHENTICATED."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2377,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:44:11.998Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RBAC-02"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Role-based access control"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Forbidden pages and API calls are refused"
+                    },
+                    {
+                      "type": "input",
+                      "description": "A nurse opens /accounts and /reports; calls GET /api/accounts and POST /api/encounters/1/prescriptions; an anonymous call to GET /api/patients"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The pages redirect to the nurse's own queue; the API answers 403 FORBIDDEN for the nurse and 401 UNAUTHENTICATED without a token."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Both pages redirect to \"Vitals queue\"; GET /api/accounts → 403 FORBIDDEN; POST prescriptions → 403; anonymous GET /api/patients → 401 UNAUTHENTICATED."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e365e57e51d1cd51df99-ad135bf49672798baaa4",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-I18N-01 | Switch the interface between Vietnamese and English",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-I18N-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "Multilingual interface"
+                },
+                {
+                  "type": "title",
+                  "description": "Switch the interface between Vietnamese and English"
+                },
+                {
+                  "type": "input",
+                  "description": "Press \"VI\" and then \"EN\" in the header"
+                },
+                {
+                  "type": "expected",
+                  "description": "Menus, headings and messages change language at once; the choice is remembered after a reload."
+                },
+                {
+                  "type": "actual",
+                  "description": "Menu \"Patients\" ⇄ \"Bệnh nhân\" and the button \"New patient\" ⇄ \"Thêm bệnh nhân\"; Vietnamese stays after a reload."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2372,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:44:14.443Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-I18N-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Multilingual interface"
+                    },
+                    {
+                      "type": "title",
+                      "description": "Switch the interface between Vietnamese and English"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Press \"VI\" and then \"EN\" in the header"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "Menus, headings and messages change language at once; the choice is remembered after a reload."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Menu \"Patients\" ⇄ \"Bệnh nhân\" and the button \"New patient\" ⇄ \"Thêm bệnh nhân\"; Vietnamese stays after a reload."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e365e57e51d1cd51df99-b5fcec72b0bf44806cfc",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        },
+        {
+          "title": "TC-RESP-01 | The application is usable on a phone-sized screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "id",
+                  "description": "TC-RESP-01"
+                },
+                {
+                  "type": "uc",
+                  "description": "Responsive layout"
+                },
+                {
+                  "type": "title",
+                  "description": "The application is usable on a phone-sized screen"
+                },
+                {
+                  "type": "input",
+                  "description": "Viewport 390 × 844 px; open the patient list and the navigation menu"
+                },
+                {
+                  "type": "expected",
+                  "description": "The menu collapses behind a burger button and opens on tap; the patient table scrolls horizontally instead of overflowing the page."
+                },
+                {
+                  "type": "actual",
+                  "description": "Menu hidden until the burger button is pressed; no horizontal overflow of the page (scrollWidth = clientWidth)."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2278,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:44:16.872Z",
+                  "annotations": [
+                    {
+                      "type": "id",
+                      "description": "TC-RESP-01"
+                    },
+                    {
+                      "type": "uc",
+                      "description": "Responsive layout"
+                    },
+                    {
+                      "type": "title",
+                      "description": "The application is usable on a phone-sized screen"
+                    },
+                    {
+                      "type": "input",
+                      "description": "Viewport 390 × 844 px; open the patient list and the navigation menu"
+                    },
+                    {
+                      "type": "expected",
+                      "description": "The menu collapses behind a burger button and opens on tap; the patient table scrolls horizontally instead of overflowing the page."
+                    },
+                    {
+                      "type": "actual",
+                      "description": "Menu hidden until the burger button is pressed; no horizontal overflow of the page (scrollWidth = clientWidth)."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e365e57e51d1cd51df99-7f237a614c83dd0d0446",
+          "file": "support.ts",
+          "line": 111,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-19T19:41:10.297Z",
+    "duration": 189159.18,
+    "expected": 44,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

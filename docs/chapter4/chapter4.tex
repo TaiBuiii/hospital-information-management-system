@@ -1,0 +1,653 @@
+% =====================================================================================================
+% Chapter 4 - Implementation and Testing
+% Packages used: graphicx, booktabs, longtable, array, xcolor, float, caption, listings, tikz
+%   (tikz libraries: positioning, arrows.meta).  See main.tex for the exact preamble.
+% All numbers of Section 4.3 and all result tables are generated from real test runs by build.py
+%   (generated/*.tex).  The screenshots in images/ are produced by the Playwright suite e2e/chapter4.
+% =====================================================================================================
+\graphicspath{{images/}{docs/chapter4/images/}}
+\input{generated/numbers}
+
+% One screenshot as a framed figure.  Usage: \figshot[width]{file name without extension}{caption}
+\newcommand{\figshot}[3][0.94\linewidth]{%
+  \begin{figure}[H]\centering
+    \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+    \fcolorbox{black!30}{white}{\includegraphics[width=#1]{#2}}%
+    \caption{#3}\label{fig:#2}
+  \end{figure}}
+
+\chapter{Implementation and Testing}
+\label{chap:implementation}
+
+This chapter describes how the outpatient electronic medical record system designed in the previous chapters was
+implemented, what the finished application looks like for each user role, and how it was tested.
+Section~\ref{sec:env} presents the implementation environment (languages, frameworks, database, tools and
+deployment). Section~\ref{sec:ui} shows the main screens for the typical tasks of every role, using screenshots
+taken from the running application. Section~\ref{sec:testing} lists the test cases with their input, expected
+result, actual result and status.
+
+% =====================================================================================================
+\section{Introduction to the Implementation Environment}
+\label{sec:env}
+
+\subsection{Overview of the solution}
+
+The system is a three-tier web application. A single-page application running in the browser talks to a REST API
+over HTTPS; the API applies the business rules and the access control and stores everything in a PostgreSQL
+database. The application is bilingual (Vietnamese and English) and offers five roles: receptionist, nurse,
+doctor, paraclinical staff (laboratory and imaging) and administrator.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=22mm,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=13mm, minimum width=36mm, font=\small},
+  env/.style={draw, dashed, rounded corners=3pt, align=center, minimum height=11mm, minimum width=70mm, font=\footnotesize},
+  >=Stealth]
+  \node[box, fill=green!10] (spa) {Web browser\\React single-page application};
+  \node[box, fill=blue!10, right=of spa] (api) {REST API\\FastAPI + Uvicorn};
+  \node[box, fill=orange!15, right=of api] (db) {PostgreSQL 16};
+  \draw[<->] (spa) -- node[above, font=\scriptsize] {HTTPS, JSON} (api);
+  \draw[<->] (api) -- node[above, font=\scriptsize, align=center] {SQLAlchemy\\psycopg 3} (db);
+  \node[env, below=12mm of spa.south east, anchor=north east, xshift=20mm] (local) {Local: Docker Compose\\(nginx, backend and database containers)};
+  \node[env, right=6mm of local] (cloud) {Hosted: Render web service (Docker image)\\+ Supabase PostgreSQL};
+\end{tikzpicture}}
+\caption{Architecture of the implemented system and its two deployments}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Programming languages, frameworks and libraries}
+
+Table~\ref{tab:stack} lists the technologies used. The backend and the frontend are independent projects that
+only communicate through the REST API; the end-to-end tests are a third project that drives the real application
+through a browser.
+
+\begin{table}[H]
+\centering\small
+\caption{Languages, frameworks and libraries}\label{tab:stack}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose} \\ \midrule
+Backend & Python 3.12, FastAPI, Uvicorn & REST API, request validation, automatic OpenAPI documentation \\
+ & Pydantic v2 & Request and response schemas, input validation \\
+ & SQLAlchemy 2, psycopg 3 & Object-relational mapping and PostgreSQL driver \\
+ & Alembic & Versioned database migrations \\
+ & PyJWT, argon2-cffi & Session tokens and password hashing \\
+Frontend & TypeScript, React 19 & Single-page application \\
+ & Mantine 9 & Component library (forms, tables, dialogs, notifications) \\
+ & Vite 8 & Development server and production build \\
+ & TanStack Query 5 & Server state, caching and refetching \\
+ & React Router 7 & Role-based routing \\
+ & i18next & Vietnamese and English interface \\
+ & Recharts & Vital-sign trends and report charts \\
+Database & PostgreSQL 16 & Relational storage, constraints, triggers, row-level security \\
+Quality & pytest, Ruff & Backend tests and static analysis \\
+ & Playwright 1.66 & End-to-end tests in Chromium, Firefox and WebKit \\
+ & oxlint, TypeScript compiler & Frontend static analysis and type checking \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Development and operation tools}
+
+\begin{table}[H]
+\centering\small
+\caption{Tools}\label{tab:tools}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\toprule
+\textbf{Tool} & \textbf{Use} \\ \midrule
+Visual Studio Code, Claude Code & Editing; AI-assisted development of the application and of the tests \\
+Git and GitHub & Version control and hosting of the source code \\
+uv, npm (Node.js 22) & Dependency management of the backend and of the frontend \\
+Docker and Docker Compose & Reproducible local stack of three containers: database, backend, web server \\
+GitHub Actions & Continuous integration and continuous deployment (Section~\ref{sec:deploy}) \\
+Render and Supabase CLIs & Creating and operating the hosted service and its database \\
+Playwright & Automation of the user-interface tests and capture of the screenshots of Section~\ref{sec:ui} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Source code organisation}
+
+\begin{table}[H]
+\centering\small
+\caption{Repository layout}\label{tab:layout}
+\begin{tabular}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textnormal{\textbf{Folder}} & \textbf{Content} \\ \midrule
+backend/app/api & One module per resource: authentication, accounts, catalog, patients, encounters, orders, prescriptions, reports \\
+backend/app/services & Encounter state machine and record locking (\texttt{encounter\_flow.py}) \\
+backend/app/core & Role-based access matrix, audit trail, error format, security, configuration, clock \\
+backend/alembic & Database migrations, including the triggers and the row-level security policies \\
+backend/tests & Automated backend tests (pytest) \\
+frontend/src & Pages, feature components, API client, translations (\texttt{i18n}) \\
+e2e/tests & End-to-end flows of the five roles (Vietnamese interface) \\
+e2e/chapter4 & Documented test cases of this chapter (English interface), source of the screenshots \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Database implementation}
+\label{sec:db}
+
+The database contains 24 application tables (plus the Alembic version table) created and evolved only through
+migrations. Table~\ref{tab:tables} groups them by subject. Besides foreign keys and unique constraints, the
+implementation relies on the following mechanisms.
+
+\begin{table}[H]
+\centering\small
+\caption{Database tables}\label{tab:tables}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\ttfamily\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\toprule
+\textbf{Subject} & \textnormal{\textbf{Tables}} \\ \midrule
+Catalogs (8) & department, icd10, drug, active\_ingredient, drug\_ingredient, medical\_service, loinc, service\_loinc \\
+Accounts and audit (2) & account, audit\_log \\
+Patients (2) & patient, medical\_history \\
+Encounter and clinical data (5) & encounter, vital\_signs, examination, diagnosis, encounter\_disposition \\
+Prescriptions (2) & prescription, prescription\_item \\
+Paraclinical orders (5) & paraclinical\_order, lab\_result, lab\_result\_item, imaging\_result, imaging\_result\_image \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Reference data.} The catalogs are loaded by the seed command: 117 ICD-10 codes, 46 drugs with their active
+        ingredients, 24 medical services (laboratory and imaging), 32 LOINC laboratory parameters with reference
+        ranges and 7 departments.
+  \item \textbf{Optimistic locking.} Every editable table has a \texttt{version} column. An update must send the version it
+        read; if the row changed in the meantime the API answers HTTP 409 \texttt{STALE\_VERSION} and nothing is
+        overwritten (test cases TC-EXAM-02 and the concurrency tests of Section~\ref{sec:testing}).
+  \item \textbf{Row lock per encounter.} Writers of one encounter (orders, results, diagnoses, disposition) first run
+        \texttt{SELECT \ldots{} FOR UPDATE} on the encounter row, so that two requests cannot move the encounter into
+        inconsistent states.
+  \item \textbf{Database triggers (4).} \texttt{trg\_lab\_flag} derives the flag Low/Normal/High of a laboratory value from its
+        reference range; \texttt{trg\_lab\_result\_status} and \texttt{trg\_imaging\_result\_status} move a paraclinical order to
+        ``In progress'' when a draft result is saved and to ``Completed'' when it is submitted;
+        \texttt{trg\_disposition\_immutable} refuses any update or deletion of a confirmed disposition.
+  \item \textbf{Check constraints.} For example pulse, blood pressure, temperature and SpO\textsubscript{2} (50--100\,\%) have
+        range checks in the database in addition to the validation of the API and of the forms.
+  \item \textbf{Audit trail.} A persistence hook writes one \texttt{audit\_log} row (user, time, entity, identifier and the
+        changed fields with their old and new values) for every insert, update and delete of the accounts, the patients
+        and all clinical tables; passwords are never written to the log.
+  \item \textbf{Row-level security.} Row-level security is enabled on all 25 tables without any policy. Only the table owner,
+        which is the role the backend connects with, can read them; the public roles of the Supabase REST interface
+        cannot read a single row.
+  \item \textbf{Indexes.} 63 indexes support the searches used by the screens (patient name without accents, citizen ID,
+        queue by date and department, worklist by status).
+\end{itemize}
+
+\subsection{Business rules implemented in the backend}
+
+The API exposes 57 operations. Each operation is protected by the role matrix of Table~\ref{tab:rbac}, and every
+error is returned in the same format \texttt{\{error:\{code, message, fields\}\}}, which the frontend translates into
+the user's language. The rules that are not obvious from the screens are the state machines:
+
+\begin{itemize}
+  \item the \textbf{encounter} moves along the states of Figure~\ref{fig:encounter-states}; the transitions are
+        implemented in one place (\texttt{encounter\_flow.py}) and all other code only raises events;
+  \item the \textbf{paraclinical order} follows Figure~\ref{fig:order-states}: it can be updated only while it is
+        ``Ordered'', cancelled by the doctor while it is ``Ordered'' or ``Received'', and its status after that is set
+        by the database triggers when the staff saves or submits a result;
+  \item a \textbf{prescription} is ``Ordered'' and can be changed to ``Cancelled'' (final); a \textbf{patient} is
+        ``Alive'' until a disposition ``Death'' is confirmed, after which no new visit can be registered; an
+        \textbf{account} is ``Active'' until an administrator locks it, which is final.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=3pt, text width=2.5cm, minimum height=10mm, align=center, font=\scriptsize, fill=blue!6},
+  fin/.style={st, fill=green!12, line width=0.8pt},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}, >=Stealth]
+  \node[st] (reg) at (0,0) {Registered};
+  \node[st] (wex) at (3.6,0) {Waiting for Examination};
+  \node[st] (inp) at (7.2,0) {In Progress};
+  \node[st] (wre) at (10.8,0) {Waiting for Test Results};
+  \node[st] (rev) at (10.8,-2.6) {Test Results Under Review};
+  \node[fin] (com) at (7.2,-2.6) {Completed};
+  \draw[->] (reg) -- node[lbl] {vitals recorded} (wex);
+  \draw[->] (wex) -- node[lbl] {start examination} (inp);
+  \draw[->] (inp) -- node[lbl] {order placed} (wre);
+  \draw[->] ([xshift=-5mm]wre.south) -- node[lbl, left] {all orders settled} ([xshift=-5mm]rev.north);
+  \draw[->] ([xshift=5mm]rev.north) -- node[lbl, right] {new order} ([xshift=5mm]wre.south);
+  \draw[->] (inp) -- node[lbl, left] {disposition} (com);
+  \draw[->] (rev) -- node[lbl] {disposition} (com);
+\end{tikzpicture}}
+\caption{Encounter states and the events that change them}
+\label{fig:encounter-states}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.9\linewidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={draw, rounded corners=3pt, text width=2.3cm, minimum height=10mm, align=center, font=\scriptsize, fill=blue!6},
+  fin/.style={st, fill=green!12, line width=0.8pt},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt}, >=Stealth]
+  \node[st] (ord) at (0,0) {Ordered};
+  \node[st] (rec) at (4.6,0) {Received};
+  \node[st] (inp) at (9.2,0) {In progress};
+  \node[fin] (com) at (9.2,-3) {Completed};
+  \node[fin, fill=red!10] (can) at (2.3,-3) {Cancelled};
+  \draw[->] (ord.north west) to[out=120, in=60, looseness=8] node[lbl, above] {doctor updates the order} (ord.north east);
+  \draw[->] (ord) -- node[lbl, above] {staff receives} (rec);
+  \draw[->] (rec) -- node[lbl, above] {staff saves a draft} (inp);
+  \draw[->] (inp) -- node[lbl, right] {staff submits} (com);
+  \draw[->] (rec) -- node[lbl, sloped] {staff submits without a draft} (com);
+  \draw[->] (ord) -- node[lbl, left] {doctor cancels} (can);
+  \draw[->] (rec) -- node[lbl, right] {doctor cancels} (can);
+\end{tikzpicture}}
+\caption{States of a paraclinical order}
+\label{fig:order-states}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Role-based access control (what each role may do)}\label{tab:rbac}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}@{}}
+\toprule
+\textbf{Role} & \textbf{Permissions} \\ \midrule
+Receptionist & Create, update and search patients; register and change encounters \\
+Nurse & Read patients and encounters; record and correct vital signs; read and write medical history \\
+Doctor & Start the examination; write the examination, diagnoses, prescriptions, paraclinical orders and the disposition; read results, the medical record, medication history and patient statistics \\
+Paraclinical staff & See the worklist of their own unit (laboratory or imaging); receive orders; enter and submit results \\
+Administrator & Manage accounts; read the audit log; read the reports \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deployment}
+\label{sec:deploy}
+
+\paragraph{Local environment.} \texttt{docker compose up -d --build} starts three containers: PostgreSQL 16, the backend
+(migrations and seed data run at start) and an nginx web server that serves the built frontend and forwards
+\texttt{/api} to the backend. The application is then available at \texttt{http://127.0.0.1:8090}. Table~\ref{tab:accounts}
+lists the demo accounts created by the seed command.
+
+\begin{table}[H]
+\centering\small
+\caption{Demo accounts of the local environment}\label{tab:accounts}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{User name} & \textbf{Role} & \textbf{Department / unit} & \textbf{Password} \\ \midrule
+admin & Administrator & --- & admin123 \\
+letan & Receptionist & --- & demo123 \\
+dieuduong & Nurse & Internal Medicine & demo123 \\
+bsnoi, bstim, bsnhi & Doctor & Internal Medicine, Cardiology, Paediatrics & demo123 \\
+ktvxn & Paraclinical staff & Laboratory & demo123 \\
+ktvcdha & Paraclinical staff & Imaging & demo123 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hosted environment.} The same source is built into one Docker image in which the API also serves the
+built frontend. The image runs as a Render web service (Singapore region), the data are stored in a Supabase
+PostgreSQL database (Singapore region), and the container applies the migrations and the seed data every time it
+starts. The service reports its state and the deployed commit at \texttt{/api/health}. Secrets (database URL, JWT secret,
+passwords) are environment variables of the host and are not part of the repository.
+
+\paragraph{Continuous integration and deployment.} A GitHub Actions workflow runs on every push. The
+\emph{backend} job runs Ruff, the pytest suite against a PostgreSQL service container, and checks that the
+migrations apply and that the models and the migrations do not drift apart. The \emph{frontend} job runs the linter,
+the translation-completeness check (every key exists in Vietnamese and English and every error code has a message)
+and the production build. The \emph{e2e} job runs the Playwright suite twice, once against the stack started with Docker Compose and once
+against the image that is deployed to the host. On the main branch a final job triggers the redeployment of the hosted
+service and waits until \texttt{/api/health} reports the commit that was pushed.
+
+\paragraph{How to run the checks.}
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, columns=fullflexible]
+docker compose up -d --build                  # application on http://127.0.0.1:8090
+cd backend  && uv run pytest && uv run ruff check .   # backend tests and static analysis
+cd frontend && npm run build && npm run check:i18n    # build and translation check
+cd e2e      && npm test                               # end-to-end flows (E2E_BASE_URL selects the stack)
+cd e2e      && npx playwright test -c chapter4/playwright.config.ts   # test cases of this chapter + screenshots
+python docs/chapter4/build.py                 # regenerate the result tables of Section 4.3
+\end{lstlisting}
+
+% =====================================================================================================
+\section{User Interface}
+\label{sec:ui}
+
+All screens use the same layout: a header with the application name and the language switch (VI / EN), a menu on the
+left that contains only the pages of the signed-in role, and the working area. Short messages appear as notifications
+at the top; destructive or irreversible actions (cancelling a prescription, locking an account, confirming a
+disposition) ask for confirmation first; invalid fields are marked in red with a message below the field; statuses are
+shown as coloured badges.
+
+The screenshots of this section were captured automatically by the test suite of Section~\ref{sec:testing} while it
+executed the test cases, using the English interface and a window of $1440\times 900$ pixels. The patient names in
+the screenshots are generated by the tests; the application itself is used with real names.
+
+\subsection{Common screens}
+
+\paragraph{Sign in (UC01).} Figure~\ref{fig:login} is the only page that is open without a session. A wrong user name or
+password does not reveal which of the two is wrong (Figure~\ref{fig:login-error}); a locked account gets its own
+message. After signing in, every user is sent to the home page of their role.
+
+\figshot{login}{Sign-in page}
+\figshot{login-error}{Sign-in with a wrong password}
+
+\paragraph{Language and small screens.} The interface can be switched between Vietnamese and English at any time
+(Figure~\ref{fig:language-vietnamese}); the choice is stored in the browser. On a phone-sized screen the menu is
+hidden behind a button and opens as a drawer, and tables scroll horizontally (Figures~\ref{fig:mobile-patients} and
+\ref{fig:mobile-menu}).
+
+\figshot{language-vietnamese}{The same pages in Vietnamese after pressing ``VI''}
+\begin{figure}[H]
+\centering
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\begin{minipage}[t]{0.42\linewidth}\centering
+  \fcolorbox{black!30}{white}{\includegraphics[width=\linewidth]{mobile-patients}}
+  \caption{Patient list on a $390\times 844$ screen}\label{fig:mobile-patients}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}\centering
+  \fcolorbox{black!30}{white}{\includegraphics[width=\linewidth]{mobile-menu}}
+  \caption{Navigation drawer on the same screen}\label{fig:mobile-menu}
+\end{minipage}
+\end{figure}
+
+\subsection{Receptionist}
+
+The receptionist has two pages: \emph{Patients} (patient records, UC02--UC05) and \emph{Reception} (the encounters of a
+day, UC06--UC09).
+
+\paragraph{Find and create patients (UC02, UC04).} The patient list (Figure~\ref{fig:reception-patients}) is searched by
+name without accents, by citizen ID or by patient ID. The form of Figure~\ref{fig:patient-form} creates a patient; the
+patient ID (BN\ldots) is generated by the system. The form validates the citizen ID (12 digits), the phone number, the date of
+birth and the insurance data before anything is sent (Figure~\ref{fig:patient-form-errors}), and the server refuses a
+citizen ID that already exists (Figure~\ref{fig:patient-duplicate}).
+
+\figshot{reception-patients}{Patient list with search}
+\figshot{patient-form}{New patient form}
+\figshot{patient-form-errors}{Validation messages of the patient form}
+\figshot{patient-duplicate}{A duplicate citizen ID is refused by the server}
+
+\paragraph{Patient file (UC03, UC05).} The patient file (Figure~\ref{fig:patient-file}) shows the personal and insurance
+data, the status of the patient (Alive or Deceased) and the list of encounters, and offers \emph{Edit} and
+\emph{Register visit}. For a deceased patient no new visit can be registered
+(Figure~\ref{fig:patient-deceased}).
+
+\figshot{patient-file}{Patient file of the receptionist, after the visit has been registered}
+\figshot{patient-deceased}{Patient file of a deceased patient: no ``Register visit'' button}
+
+\paragraph{Register a visit and follow the queue (UC06--UC09).} The visit is registered for a department with the chief
+complaint and an optional priority flag (Figure~\ref{fig:register-visit}). The system assigns the encounter code (\texttt{KB}yymmdd-department-number) and the queue number, refuses a second open visit in
+the same department and an expired insurance card of the patient. The reception page (Figure~\ref{fig:reception-queue}) lists the
+encounters of a day with filters by department and status and allows the not yet completed encounters to be edited.
+
+\figshot{register-visit}{Visit registration dialog}
+\figshot{reception-queue}{Encounters of the day with the status of each visit}
+
+\subsection{Nurse}
+
+\paragraph{Vitals queue and measurements (UC10--UC13).} The nurse sees the encounters of the day and records the
+vital signs of the patients who have arrived (Figure~\ref{fig:nurse-queue}). The form
+(Figure~\ref{fig:vitals-form}) takes pulse, blood pressure, temperature, respiratory rate, height, weight and,
+optionally, SpO\textsubscript{2}; BMI is calculated. Values outside the physiological ranges are rejected before they are
+sent (Figure~\ref{fig:vitals-errors}). Saving the first measurement moves the encounter from ``Registered'' to
+``Waiting for Examination''. Measurements can be corrected and filtered by date; abnormal values are highlighted
+(Figure~\ref{fig:vitals-table}).
+
+\figshot{nurse-queue}{Vitals queue of the nurse}
+\figshot{vitals-form}{Vital-sign form}
+\figshot{vitals-errors}{Range validation of the vital-sign form}
+\figshot{vitals-table}{Recorded measurements with BMI}
+
+\paragraph{Medical history (UC19--UC23).} Personal history, allergies, habits and family history are kept per patient and
+are shared by the nurse and the doctors (Figure~\ref{fig:medical-history}). An allergy is recorded together with
+the active ingredient it concerns.
+
+\figshot{medical-history}{Medical history grouped by category}
+
+\subsection{Doctor}
+
+\paragraph{Exam queue and encounter overview (UC14).} The doctor's queue (Figure~\ref{fig:doctor-queue}) lists the
+encounters of a day, by default of the doctor's department, with one tab for each status; the tab ``Waiting for
+Examination'' is open first. \emph{Start exam} makes the doctor the attending doctor and moves the
+encounter to ``In Progress''. The encounter page (Figure~\ref{fig:encounter-overview}) has one tab for each task:
+overview with vital signs and history, examination, diagnoses, paraclinical orders, prescriptions and disposition.
+
+\figshot{doctor-queue}{Exam queue of the doctor}
+\figshot{encounter-overview}{Encounter overview with vital signs and medical history}
+
+\paragraph{Examination (UC15).} Symptoms, physical findings and the treatment plan are saved together
+(Figure~\ref{fig:examination}). If another user changed the same examination in the meantime, the save is refused
+and the other user's text is not overwritten (Figure~\ref{fig:conflict}).
+
+\figshot{examination}{Examination tab}
+\figshot{conflict}{A concurrent change is detected (optimistic locking)}
+
+\paragraph{Diagnoses (UC16--UC18).} Diagnoses are chosen from the ICD-10 catalog by code or by name
+(Figure~\ref{fig:diagnosis-form}); each is provisional or final, and at most one diagnosis is marked as primary
+(Figure~\ref{fig:diagnoses}).
+
+\figshot{diagnosis-form}{Adding a diagnosis from the ICD-10 catalog}
+\figshot{diagnoses}{Diagnoses of an encounter; the star marks the primary diagnosis}
+
+\paragraph{Prescriptions (UC24--UC29).} A prescription has one or more lines; each line needs a drug, a dose, a quantity
+and usage instructions, while route, frequency and number of days are optional
+(Figures~\ref{fig:prescription-form} and \ref{fig:prescription-errors}). A prescription is ``Ordered'' and can be
+changed as long as the doctor may edit the encounter (Figure~\ref{fig:prescription-list}). It can be cancelled after a
+confirmation (Figure~\ref{fig:prescription-cancel-confirm}); a cancelled prescription stays visible but can no longer
+be changed (Figure~\ref{fig:prescription-cancelled}).
+
+\figshot{prescription-form}{Prescription form}
+\figshot{prescription-errors}{A line without drug and usage instructions is refused}
+\figshot{prescription-list}{Ordered prescription}
+\figshot{prescription-cancel-confirm}{Confirmation before a prescription is cancelled}
+\figshot{prescription-cancelled}{Cancelled prescription (lines struck through, no buttons)}
+
+\paragraph{Paraclinical orders (UC30--UC34).} Laboratory and imaging services are chosen from the service catalog
+(Figure~\ref{fig:order-form}). After an order is placed the encounter is ``Waiting for Test Results''
+(Figure~\ref{fig:orders}). The doctor may update an order only while it is ``Ordered'' and may cancel it while it
+is ``Ordered'' or ``Received''; once the staff has received it (Figure~\ref{fig:order-received}) the \emph{Edit} button
+disappears. When the last open order is completed or cancelled, the encounter changes to ``Test Results Under Review''.
+Submitted results are read from the \emph{View result} button (Figures~\ref{fig:lab-result-doctor} and
+\ref{fig:imaging-result-doctor}).
+
+\figshot{order-form}{New paraclinical order}
+\figshot{orders}{Paraclinical orders of the encounter}
+\figshot{order-received}{An order that the staff has received can no longer be edited}
+\figshot{lab-result-doctor}{Laboratory result as seen by the doctor}
+\figshot{imaging-result-doctor}{Imaging result as seen by the doctor}
+
+\paragraph{Disposition (UC65, UC66).} The doctor chooses one or more dispositions: discharge with prescription,
+follow-up appointment (with a date), transfer (to another department), admission, or death
+(Figure~\ref{fig:disposition-form}). The system refuses the disposition while the final diagnosis is missing, while
+orders are still open or when ``discharge with prescription'' has no prescription (Figure~\ref{fig:disposition-error}).
+After a confirmation (Figure~\ref{fig:disposition-confirm}) the encounter is ``Completed'' and locked: other roles and
+other doctors can only read it, and the attending doctor can still correct it (Figure~\ref{fig:disposition-done}).
+
+\figshot{disposition-form}{Disposition: follow-up appointment and transfer}
+\figshot{disposition-error}{Disposition refused because of a missing prescription}
+\figshot{disposition-confirm}{Confirmation that the record will be locked}
+\figshot{disposition-done}{Completed and locked encounter}
+
+\paragraph{Medical record, medication history and statistics (UC59--UC63).} From the patient file the doctor reads the
+overall medical record (every encounter with vital signs, diagnoses, orders, prescriptions and disposition;
+Figure~\ref{fig:medical-record}), the medication history (Figure~\ref{fig:medication-history}) and the statistics
+of the patient: the number of encounters, orders and prescriptions and the trend of the vital signs, including
+SpO\textsubscript{2}, in line charts (Figure~\ref{fig:statistics}).
+
+\figshot{medical-record}{Overall medical record of a patient}
+\figshot{medication-history}{Medication history}
+\figshot[0.8\linewidth]{statistics}{Patient statistics and vital-sign trends}
+
+\subsection{Paraclinical staff}
+
+\paragraph{Worklist and result entry (UC36--UC46).} The staff of the laboratory or of the imaging unit see only the
+orders of their own unit, by date and status (Figure~\ref{fig:worklist}). \emph{Receive} accepts an order and opens its
+result page. For a laboratory order the staff chooses the parameters of the ordered test and types the values;
+the flag (Low, Normal, High) is calculated against the reference range
+(Figures~\ref{fig:lab-result-empty} and \ref{fig:lab-result-flags}). A draft can be saved, which sets the order to
+``In progress''; \emph{Submit result} completes it. Submitted results can still be corrected by the staff
+(Figure~\ref{fig:worklist-completed}).
+
+\figshot{worklist}{Worklist of the laboratory unit}
+\figshot{lab-result-empty}{Laboratory result page of a received order}
+\figshot{lab-result-flags}{A value above the reference range is flagged ``High''}
+\figshot{worklist-completed}{Worklist after the result was submitted}
+
+For an imaging order the staff uploads images (JPG, PNG or PDF, at most 10~MB each) and writes the conclusion; the
+result can be submitted only when at least one image and a conclusion exist (Figures~\ref{fig:imaging-result} and
+\ref{fig:imaging-errors}).
+
+\figshot{imaging-result}{Imaging result with uploaded images and conclusion}
+\figshot{imaging-errors}{Unsupported and oversized files are refused}
+
+\subsection{Administrator}
+
+\paragraph{Account management (UC47--UC50).} The administrator creates accounts with a role, a department (for nurses and
+doctors) or a unit type (for paraclinical staff) and an initial password (Figures~\ref{fig:accounts},
+\ref{fig:account-form} and \ref{fig:account-form-errors}). An active account can be edited or locked; locking asks for a
+confirmation (Figure~\ref{fig:account-lock-confirm}) and is final: a locked account can neither sign in nor be
+edited or unlocked (Figure~\ref{fig:account-locked}). An administrator cannot lock or demote their own account.
+
+\figshot{accounts}{Account list}
+\figshot{account-form}{New account form}
+\figshot{account-form-errors}{Validation of the account form}
+\figshot{account-lock-confirm}{Confirmation before an account is locked}
+\figshot{account-locked}{A locked account has no \emph{Edit} button}
+
+\paragraph{Reports and audit log (UC54--UC58).} The reports page (Figure~\ref{fig:reports}) shows, for a chosen
+date range, the number of encounters and paraclinical orders, the encounters per day and per department, and the most
+frequently ordered services. The audit log (Figure~\ref{fig:audit-log}) lists who changed which record and when,
+and can be filtered by entity and identifier; the column ``Changes'' shows the old and the new values.
+
+\figshot{reports}{Reports}
+\figshot{audit-log}{Audit log filtered by entity and identifier}
+
+% =====================================================================================================
+\section{Testing}
+\label{sec:testing}
+
+This section follows the structure required by the template: the test cases with their input, the expected result,
+the actual result and the status. All results come from runs of the finished application.
+
+\subsection{Test strategy}
+
+The system was tested on four levels. Every level is automated, so that the complete test run can be repeated after
+each change and by the continuous-integration pipeline.
+
+\begin{table}[H]
+\centering\small
+\caption{Test levels}\label{tab:levels}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}r@{}}
+\toprule
+\textbf{Level} & \textbf{Tool} & \textbf{Scope} & \textbf{Count} \\ \midrule
+Backend unit and API tests & pytest, PostgreSQL & Business rules, permissions, state machines, triggers, concurrency, audit & \NumBackendTests \\
+Documented system test cases & Playwright, English UI & One test case per row of Section~\ref{sec:cases}; each also takes the screenshots of Section~\ref{sec:ui} & \NumUiCases \\
+End-to-end flows & Playwright, Vietnamese UI & Complete working days across the five roles, including error paths & \NumFlowTests \\
+Browser compatibility & Playwright & The two Playwright suites on Chromium, Firefox and WebKit & 3 engines \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Test environment.} The tests ran on Windows~11 against the complete stack started with Docker Compose
+(Section~\ref{sec:deploy}), with PostgreSQL~16 and the seeded catalogs and demo data. The browsers are the Chromium,
+Firefox and WebKit builds that belong to Playwright~1.66; WebKit is the engine of Safari. Each browser test case uses
+a new patient and new encounters, so the cases do not depend on each other. A browser test fails when the
+application writes an error to the console or when the server answers an error that the test did not expect.
+
+\paragraph{How the tables are produced.} \emph{Input} and \emph{Expected result} are written before the test is
+executed. \emph{Actual result} is the sentence that the test records after all its assertions passed; if an assertion
+fails, the table shows the first line of the error instead. \emph{Status} is what the test runner reported. The
+tables are generated from the result files of the runs (\texttt{build.py}), not typed by hand.
+
+\subsection{System test cases (user interface)}
+\label{sec:cases}
+
+Each test case belongs to one or more use cases of the specification (column ``ID / use case''). The cases
+that refer to a state diagram verify the transitions of Figure~\ref{fig:order-states} and the state rules of the
+prescription, the patient and the account.
+
+\input{generated/uicases}
+
+\subsection{Backend tests}
+
+The backend suite checks what the screens cannot: every route against the permission matrix, the state machines, the
+database triggers, the optimistic locking under parallel requests, the audit trail, the order of the migrations and the
+error format. Table~\ref{tab:backend-summary} summarises the \NumBackendTests{} tests per module; every test is listed in
+Table~\ref{tab:backend-all} in Section~\ref{sec:backend-all}.
+
+\input{generated/backend_summary}
+
+\subsection{End-to-end flows and browser compatibility}
+
+The end-to-end flows are longer scenarios than the test cases: for example ``a complete outpatient visit across all
+roles'' registers a patient, records the vital signs, examines, orders a laboratory test and an imaging study, enters
+both results, prescribes, confirms the disposition and checks the record, while a second scenario lets two users edit
+the same record at the same time. They use the Vietnamese interface. Table~\ref{tab:browsers} shows the number of
+passed tests of both Playwright suites on the three browser engines.
+
+\input{generated/crossbrowser}
+
+\subsection{Continuous integration and verification of the hosted system}
+
+After the final change was pushed, the GitHub Actions pipeline of Section~\ref{sec:deploy} ran all its jobs successfully:
+Ruff and pytest with the migration check (backend), the linter, the translation check and the production build
+(frontend), and the Playwright flows against both the Docker Compose stack and the image that is deployed (e2e). The
+service on Render was then redeployed from the pushed commit, and the following checks were made against the public
+address. They were run once with a script that is not part of the repository.
+
+\begin{table}[H]
+\centering\small
+\caption{Checks of the hosted system after the deployment}\label{tab:hosted}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+\textbf{Check} & \textbf{Result} \\ \midrule
+\texttt{/api/health} after the deployment & Reports the commit that was pushed \\
+Pages and deep links (\texttt{/}, \texttt{/queue}, \texttt{/encounters/1}) & HTTP 200, the application loads \\
+Default passwords of the demo environment & Refused with HTTP 401 \\
+Sign-in of the administrator and of the receptionist, nurse, doctor, laboratory and imaging users & All succeed \\
+One complete visit through the API: patient, vital signs with SpO\textsubscript{2} (a value of 120 is refused), examination, diagnosis,
+laboratory and imaging orders with results, prescription (cancel, then edit refused, disposition refused while only a cancelled
+prescription exists), new prescription, disposition & Every step gives the expected answer; the encounter ends as Completed;
+patient statistics count one prescription and show the SpO\textsubscript{2} value \\
+Audit log and report of the visit; a nurse calling \texttt{/api/accounts} & Entries are present; HTTP 403 for the nurse \\
+Database of the hosted service & Migration applied (prescription status Ordered/Cancelled, patient status Alive); 25 tables, row-level security enabled on all 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Defects found and fixed during testing}
+
+Table~\ref{tab:defects} lists the defects that the tests revealed during development and that were corrected before
+the final runs reported in this chapter.
+
+\begin{table}[H]
+\centering\small
+\caption{Defects found by testing and their correction}\label{tab:defects}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
+\toprule
+\textbf{Symptom} & \textbf{Correction} \\ \midrule
+The examination form lost the text that the doctor kept typing while a save was in progress, because the answer of the server replaced it. & Fields changed after the save was sent are kept; a refresh on window focus no longer replaces the form. \\
+Two technicians could overwrite each other's laboratory or imaging result. & Results now carry a version and are updated with optimistic locking (HTTP 409). \\
+An upload above the size limit was answered with a raw HTTP 413 error. & The error is mapped to 422 \texttt{FILE\_TOO\_LARGE} with a readable message in both languages. \\
+Saving a prescription ended with an internal server error because the encounter lock used by the other writers was not imported in the prescription module. & The prescription routes import and take the same encounter lock as all other writers. \\
+Tests that depend on the date failed around midnight. & The application and the tests use one clock for the Vietnamese time zone. \\
+The encounter queue and the paraclinical worklist showed at most 200 rows and did not say that more existed; a patient registered late on a busy day could not be found without searching. & Both lists are paged like the patient list and show the total; a test with a mocked answer for 450 rows checks the paging. \\
+Browser tests failed on WebKit and Firefox only: they typed into the search box of the page that was still on screen, clicked a status badge instead of the filter with the same text, deleted a file before the previous deletion had ended, and treated a performance hint of Firefox as an error. & The tests wait for the new page before they act, address the filter by its label, wait for the deletion, and ignore that single Firefox hint. The complete-visit flow needed more than the default two minutes on the slowest engine (2.8 minutes with other programs running on the same machine) and was given a longer limit. The application code was not the cause. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary and limitations}
+
+All \NumBackendTests{} backend tests, all \NumUiCases{} documented test cases and all \NumFlowTests{} end-to-end flows
+passed in the final runs; Table~\ref{tab:browsers} shows the result on each browser engine. This shows that the
+specified use cases, the state rules and the permissions work as described; it does not prove that the system is free of
+defects. The following were not tested: performance under load, accessibility with assistive technology, and
+Safari on Apple devices (only its engine, WebKit, was used). The hosted service runs on free plans, so the first request
+after a period of inactivity is slow while the service starts. The check of the hosted service in Table~\ref{tab:hosted} created
+one test patient with one completed visit, which remains in its demonstration data, and it was made once, not repeatedly.
+
+\subsection{Complete list of the automated backend tests}
+\label{sec:backend-all}
+
+Table~\ref{tab:backend-all} lists every backend test with its result.
+
+\input{generated/backend_all}

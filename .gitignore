@@ -12,9 +12,8 @@ playwright-report/
 .uploads/
 e2e/screens/
 
-# the capstone report stays on the machine: the repository is public
+# the specification PDFs stay on the machine: the repository is public
 docs/*.pdf
-docs/chapter4/
 
 # local copies of deployment secrets
 .env.*

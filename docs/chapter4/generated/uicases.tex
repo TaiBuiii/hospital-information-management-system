@@ -1,0 +1,234 @@
+\subsubsection{Authentication (UC01)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Authentication (UC01)}\label{tab:cases-auth}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-AUTH-01}\newline UC01 & \textbf{Sign in with a valid account}\newline \emph{Input:} Username letan, password demo123 & The reception desk opens, the user name and role are shown and the menu offers Patients and Reception only. & Patient list opened; menu = Patients, Reception; role badge "Receptionist" shown. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-AUTH-02}\newline UC01 & \textbf{Sign in with a wrong password or empty fields}\newline \emph{Input:} Username letan with password "wrong-password"; then both fields empty & No session is created. The message "Wrong username or password" or "Required" is displayed. & "Wrong username or password" displayed; with empty fields "Required" is displayed twice; still on the login page. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-AUTH-03}\newline UC01 & \textbf{Protected pages need a session; sign out ends it}\newline \emph{Input:} Open /\allowbreak{}patients without signing in; then sign in and press "Sign out" & The anonymous visitor is sent to the login page; after "Sign out" the pages are closed again. & Login page shown for the anonymous visitor and again after signing out. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Patient management (UC02--UC05)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Patient management (UC02--UC05)}\label{tab:cases-pat}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-PAT-01}\newline UC02 & \textbf{Create a patient with valid data}\newline \emph{Input:} Citizen ID (12 digits, unique), surname "Do Thi", given name, date of birth 29/\allowbreak{}02/\allowbreak{}2000, phone 0987654321 & The patient is saved with a generated patient ID (BN\ldots{}) and the visit registration dialog opens. & Notification "Patient BN00000157 created"; the patient appears in the list with date of birth 29/\allowbreak{}02/\allowbreak{}2000. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-PAT-02}\newline UC02 & \textbf{Patient form rejects invalid data}\newline \emph{Input:} Empty form; Citizen ID "123"; phone "12ab"; date of birth in the future & Messages "Citizen ID must be exactly 12 digits", "Phone number must have 8--15 digits", "Required"; nothing is sent to the server. & All three messages displayed; a future date of birth is not accepted; 0 requests sent. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-PAT-03}\newline UC02 & \textbf{Duplicate citizen ID is refused}\newline \emph{Input:} Create a patient whose Citizen ID already exists & HTTP 409 CCCD\_\allowbreak{}EXISTS; the message "This citizen ID already exists" is shown and the form stays open. & Form stays open and shows "This citizen ID already exists" (409 CCCD\_\allowbreak{}EXISTS). & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-PAT-04}\newline UC04 & \textbf{Search patients without accents, by Citizen ID and by patient ID}\newline \emph{Input:} Name typed without accents and in lower case; the 12-digit Citizen ID; the patient ID; an unknown text & The matching patient is listed each time; the unknown text gives an empty list. & Found by unaccented name, by Citizen ID and by patient ID; "No data yet" for an unknown text. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-PAT-05}\newline UC03 & \textbf{Update patient information}\newline \emph{Input:} Change the address of an existing patient & The new address is saved and shown on the patient file; the change is written to the audit log. & Address shown on the patient file; one UPDATE row exists in the audit log for this patient. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-PAT-06}\newline Patient status & \textbf{A deceased patient cannot be registered for a new visit}\newline \emph{Input:} Patient whose last encounter ended with the disposition "Death" & The patient is shown as Deceased; "Register visit" is not offered; the API answers 409 PATIENT\_\allowbreak{}DECEASED. & List and file show "Deceased"; no "Register visit" button; POST /\allowbreak{}api/\allowbreak{}encounters $\rightarrow$ 409 PATIENT\_\allowbreak{}DECEASED. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Encounter registration (UC06--UC09)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Encounter registration (UC06--UC09)}\label{tab:cases-enc}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-ENC-01}\newline UC06 & \textbf{Register a visit and receive a queue number}\newline \emph{Input:} Patient, department "Khoa Nội tổng quát", chief complaint "Fever", priority flag set & The encounter is created with code KBddmmyy-NOI-nnn and a queue number; status "Registered". & Notification "Encounter KB261220-TIM-011 registered, queue no. 11"; queue row shows status "Registered" and the priority flag. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ENC-02}\newline UC06 & \textbf{A second open visit in the same department and an expired insurance card are refused}\newline \emph{Input:} Register a patient who already waits in "Khoa Nội tổng quát"; then register with an expired insurance card & HTTP 409 OPEN\_\allowbreak{}ENCOUNTER\_\allowbreak{}EXISTS and HTTP 409 INSURANCE\_\allowbreak{}INVALID with readable messages; a visit in another department without insurance succeeds. & Both refusals displayed; registration without insurance in the other department succeeded. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ENC-03}\newline UC08 & \textbf{Change an encounter that is not completed}\newline \emph{Input:} Change the chief complaint and the room of a registered encounter & The new values are saved and visible in the queue. & Queue row shows "Severe headache"; reopening the form shows room "P.101". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Vital signs (UC10--UC13)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Vital signs (UC10--UC13)}\label{tab:cases-vit}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-VIT-01}\newline UC11 & \textbf{Record vital signs including SpO2}\newline \emph{Input:} Pulse 78, BP 110/\allowbreak{}70, temperature 37 \textdegree{}C, respiratory rate 18, height 170 cm, weight 60 kg, SpO2 97 \% & BMI 20.8 is calculated; the encounter moves from "Registered" to "Waiting for Examination". & BMI field shows 20.8; queue status becomes "Waiting for Examination"; the vitals table lists 110/\allowbreak{}70, BMI 20.8, SpO2 97. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-VIT-02}\newline UC11 & \textbf{Vital signs outside the allowed ranges are refused}\newline \emph{Input:} Empty form; pulse 999; diastolic 120 with systolic 110; SpO2 120 & Messages "Between 20 and 250", "Must be lower than systolic" and "Between 50 and 100"; nothing is sent to the server. & Seven "Between \ldots{}" messages for the empty form; for the second attempt the three messages are displayed; 0 requests sent. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-VIT-03}\newline UC12 & \textbf{Correct a recorded set of vital signs}\newline \emph{Input:} Change the weight to 75.5 kg and the temperature to 37.8 \textdegree{}C & The table shows the new values and the BMI 26.1; the temperature above 37.5 \textdegree{}C is highlighted. & Row shows weight 75.5, temperature 37.8 and BMI 26.1; the date filter hides and shows the row correctly. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Medical history (UC19--UC23)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Medical history (UC19--UC23)}\label{tab:cases-his}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-HIS-01}\newline UC21 & \textbf{Add medical history: personal, habit and allergy}\newline \emph{Input:} Personal history "Hypertension for 5 years" (ICD-10 I10); habit "Smoking"; allergy needs an active ingredient (Ibuprofen) & Each entry is listed under its category; an allergy without an ingredient is refused with "Required". & Three rows listed: personal (I10), habit, allergy (Ibuprofen). Last notification: "Saved". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Examination (UC14--UC15)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Examination (UC14--UC15)}\label{tab:cases-exam}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-EXAM-01}\newline UC14, UC15 & \textbf{Start the examination and save the clinical findings}\newline \emph{Input:} Press "Start exam"; symptoms "Headache for 2 days"; findings "Alert, normal contact"; treatment plan & The status becomes "In Progress" with the doctor as attending doctor; the findings are saved ("Saved"). & Status "In Progress"; after a reload the three examination fields still hold the saved text. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-EXAM-02}\newline UC15 & \textbf{Two users edit the same examination: the second save is refused (optimistic locking)}\newline \emph{Input:} Window A and window B open the same examination; A saves first, then B saves its own text & HTTP 409 STALE\_\allowbreak{}VERSION; B sees "Someone else changed this data. Reload and try again" and A's text is not overwritten. & Window B shows "Someone else changed this data. Reload and try again" and reloads window A's text. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Diagnosis (UC16--UC18)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Diagnosis (UC16--UC18)}\label{tab:cases-dx}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-DX-01}\newline UC16, UC17, UC18 & \textbf{Add diagnoses with the ICD-10 catalog and switch the primary diagnosis}\newline \emph{Input:} Add J00 (first one becomes primary), then I10 as primary; search "hypertension"; add a note to J00 & Only one primary diagnosis exists at any time (marked with a star); the search narrows the list; the note is saved. & Star shown only next to I10 after it was made primary; filter "hypertension" lists one row; J00 row shows the note. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Prescription (UC24--UC29)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Prescription (UC24--UC29)}\label{tab:cases-rx}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-RX-01}\newline UC25, UC27 & \textbf{Prescribe drugs (drug, dose, quantity, usage instructions)}\newline \emph{Input:} Amlodipin, dose "1 tablet", quantity 30, usage "Take in the morning"; optional days 30; a second drug Paracetamol & The prescription is saved with status "Ordered" and lists both lines with their usage instructions; no diagnosis has to be chosen. & One card with status "Ordered" and two lines, each with its usage instructions. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-RX-02}\newline UC25 & \textbf{A prescription line needs a drug and usage instructions}\newline \emph{Input:} Save the prescription form without a drug and without usage instructions & Two "Required" messages are displayed; the quantity field never keeps a value below 1; nothing is saved. & Two "Required" messages (drug, usage instructions); quantity 0 is corrected to 1; no prescription card exists. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-RX-03}\newline Prescription state diagram & \textbf{Cancel a prescription: Ordered $\rightarrow$ Cancelled, then it can no longer be changed}\newline \emph{Input:} Press "Cancel" on an ordered prescription and confirm; then try to edit it through the API & The card shows "Cancelled" without Edit/\allowbreak{}Cancel buttons; PUT answers 409 PRESCRIPTION\_\allowbreak{}CANCELLED; cancelling again answers 409. & Card marked "Cancelled" with no buttons; PUT $\rightarrow$ 409 PRESCRIPTION\_\allowbreak{}CANCELLED; second cancel $\rightarrow$ 409. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Paraclinical orders (UC30--UC34)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Paraclinical orders (UC30--UC34)}\label{tab:cases-ord}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-ORD-01}\newline UC31, UC32 & \textbf{Order laboratory tests; the encounter waits for the results}\newline \emph{Input:} Services XN002 and XN009 chosen from the service catalog & Two orders with status "Ordered"; the encounter status becomes "Waiting for Test Results". & Two rows with status "Ordered"; encounter badge "Waiting for Test Results". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ORD-02}\newline UC33, Order state diagram & \textbf{Update an order while it is Ordered, then cancel it}\newline \emph{Input:} Change the service of an ordered test and add a clinical note; then cancel both orders & The change is saved while the status is Ordered; both orders become "Cancelled" and the encounter returns to "Test Results Under Review". & Order edited (note shown); both orders "Cancelled"; encounter status "Test Results Under Review". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ORD-03}\newline Order state diagram & \textbf{A received order can be cancelled but not edited; an order in progress can no longer be cancelled}\newline \emph{Input:} Doctor looks at an order after the staff received it, and after the staff saved a draft & Received: "Edit" is hidden, "Cancel" is offered. In progress: neither is offered and the draft result is invisible to the doctor. & Received: only "Cancel"; In progress: no buttons, draft hidden ("No result yet"); API cancel $\rightarrow$ 409 ORDER\_\allowbreak{}NOT\_\allowbreak{}CANCELLABLE. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Laboratory results (UC42--UC46)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Laboratory results (UC42--UC46)}\label{tab:cases-lab}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-LAB-01}\newline UC36, UC37 & \textbf{The worklist shows only the unit's own orders; receiving an order opens the result page}\newline \emph{Input:} Orders XN002 (laboratory) and HA001 (imaging) for one patient; laboratory staff searches the patient and presses "Receive" & Only the laboratory order is listed ("Ordered"); after "Receive" the result entry page opens with the Glucose parameter. & One row (the X-ray is hidden); status "Ordered"; after "Receive" the result page shows the Glucose input and a disabled "Submit result" button. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-LAB-02}\newline UC42, UC43, UC46 & \textbf{Enter laboratory values: flags are calculated and a draft moves the order to In progress}\newline \emph{Input:} Glucose 5.1 (reference range 3.9--6.4), then 11.3; the same parameter twice; "Save draft" & Flag "Normal" for 5.1 and "High" for 11.3; a duplicate parameter is refused (422 DUPLICATE\_\allowbreak{}TEST\_\allowbreak{}PARAMETER); the draft sets the order to "In progress". & Flags "Normal" then "High"; "Each test parameter can appear once" for the duplicate; status "In progress" after the draft. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-LAB-03}\newline UC42, UC44, UC34 & \textbf{Submit the laboratory result, the doctor reads it, the staff corrects it}\newline \emph{Input:} Submit Glucose 5.1 with a comment; the doctor opens "View result"; the staff corrects the value to 11.3 & Order status "Completed"; the doctor sees the value and its flag; after the correction the doctor sees 11.3 "High" and the status stays "Completed". & Doctor sees 5.1 "Normal" with the comment; after the correction 11.3 "High"; the order stays "Completed". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Imaging results (UC38--UC41)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Imaging results (UC38--UC41)}\label{tab:cases-img}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-IMG-01}\newline UC38, UC39 & \textbf{Upload imaging images, write the conclusion and submit}\newline \emph{Input:} Two PNG images and one PDF; conclusion "Heart size is normal."; the first attempt has a conclusion but no image & "Submit result" stays disabled until an image and a conclusion exist; after submission the order is "Completed" and the doctor sees the images and the conclusion. & Submit disabled without images; enabled with images; doctor sees the conclusion and the 160 px wide image; order "Completed". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-IMG-02}\newline UC39 & \textbf{Reject unsupported and oversized files}\newline \emph{Input:} A .txt file; a PNG of 11 MB & 422 UNSUPPORTED\_\allowbreak{}FILE "Only JPG, PNG or PDF files are accepted" and 422 FILE\_\allowbreak{}TOO\_\allowbreak{}LARGE "The file exceeds 10MB"; nothing is stored. & Both refusal messages displayed; no image thumbnail was added. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Disposition (UC65--UC66)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Disposition (UC65--UC66)}\label{tab:cases-disp}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-DISP-01}\newline UC66 & \textbf{Disposition is refused while the diagnosis, the orders or the prescription are missing}\newline \emph{Input:} Confirm "Admission" without a final diagnosis; with an open order; confirm "Discharge with prescription" without prescription & HTTP 409 FINAL\_\allowbreak{}DIAGNOSIS\_\allowbreak{}REQUIRED, OPEN\_\allowbreak{}ORDERS and PRESCRIPTION\_\allowbreak{}REQUIRED with readable messages; nothing is stored. & The three readable messages were displayed in turn; the encounter is still open. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-DISP-02}\newline UC65, UC66 & \textbf{Confirm several dispositions: the record is closed and locked}\newline \emph{Input:} Transfer to "Khoa Tim mạch" and follow-up appointment in 14 days with a note & Both dispositions are stored; status "Completed"; the record is locked for other roles and other doctors; the attending doctor can still correct it. & Status "Completed"; both dispositions listed; another doctor and the nurse have no editing controls. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-DISP-03}\newline UC66, Patient state diagram & \textbf{Disposition "Death" changes the patient status to Deceased}\newline \emph{Input:} Confirm the disposition "Death" for a patient with a final diagnosis & The patient file shows the status "Deceased"; "Death" cannot be combined with another disposition. & "Admission" is unchecked when "Death" is chosen; the patient file shows the badge "Deceased". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Medical record and patient statistics (UC59--UC63)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Medical record and patient statistics (UC59--UC63)}\label{tab:cases-rec}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-REC-01}\newline UC59--UC63 & \textbf{Overall medical record and patient statistics with SpO2 chart}\newline \emph{Input:} Open the patient file of a patient with a completed encounter, a lab order, a prescription and five vital-sign measurements incl. SpO2 over four weeks & The record lists diagnoses, vitals, prescription and orders; the statistics tab shows the counters (1 encounter, 1 order, 1 prescription) and the line charts of the five measurements including SpO2. & Counters 1 /\allowbreak{} 1 /\allowbreak{} 1; three line charts with five points each (blood pressure and pulse, temperature and BMI, SpO2). & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Account management (UC47--UC50)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Account management (UC47--UC50)}\label{tab:cases-acc}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-ACC-01}\newline UC48 & \textbf{Create an account; the new user can sign in with the assigned role and department}\newline \emph{Input:} Username new nurse, full name, role Nurse, department "Khoa Nhi", password matkhau1 & The account is listed as Active; signing in shows "Nurse · Khoa Nhi". & Row shows status "Active"; after signing in the user box reads "Nurse · Khoa Nhi". & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ACC-02}\newline UC48 & \textbf{Account form validation and duplicate username}\newline \emph{Input:} Username with accents and 3-character password; paraclinical role without type; existing username "letan" & Messages for the username, the password, the missing type and 409 USERNAME\_\allowbreak{}EXISTS "This username already exists". & All validation messages displayed; "This username already exists" for the duplicate; the form stays open. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ACC-03}\newline UC49, UC50, Account state diagram & \textbf{Lock an account: it can no longer sign in, be edited or be unlocked (final state)}\newline \emph{Input:} Admin locks a nurse account while the nurse is signed in; the nurse signs in again; admin tries to edit the locked account & The nurse is signed out and gets "This account is locked"; the row has no Edit/\allowbreak{}Unlock buttons; PUT answers 409 ACCOUNT\_\allowbreak{}LOCKED\_\allowbreak{}READONLY. & The nurse is sent to the login page and sees "This account is locked"; no buttons on the row; PUT $\rightarrow$ 409 ACCOUNT\_\allowbreak{}LOCKED\_\allowbreak{}READONLY; unlock route does not exist. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-ACC-04}\newline UC49, UC50 & \textbf{An administrator cannot lock or demote their own account}\newline \emph{Input:} Admin opens the own row; tries to change the own role to Doctor & No "Lock" button on the own row; 409 CANNOT\_\allowbreak{}DEMOTE\_\allowbreak{}SELF "You cannot change your own role or lock yourself". & No "Lock" button on the own row; the role change is refused with the message above. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Reports (UC54--UC58)}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Reports (UC54--UC58)}\label{tab:cases-rpt}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-RPT-01}\newline UC55--UC58 & \textbf{Reports follow the chosen date range}\newline \emph{Input:} Open the reports page (last 14 days), then choose today only & Totals, "Encounters per day", "Encounters per department" and "Most ordered paraclinical services" are displayed; today's total is smaller than the 14-day total. & 14-day total 216; today's total 170. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Audit trail}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Audit trail}\label{tab:cases-aud}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-AUD-01}\newline Audit trail & \textbf{The audit log shows who changed what, filtered by entity and ID}\newline \emph{Input:} Filter: entity "Encounter", ID of an encounter that was registered, measured and examined & Three rows: Create by letan, Update by dieuduong (vital signs) and Update by the doctor, newest first; an unknown ID gives an empty list. & Three rows (Update, Update by dieuduong, Create by letan); "No data yet" for ID 999999. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Role-based access control}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Role-based access control}\label{tab:cases-rbac}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-RBAC-01}\newline Role-based access control & \textbf{Each role sees only its own menu}\newline \emph{Input:} Sign in as receptionist, nurse, doctor, laboratory staff, imaging staff and administrator & Receptionist: Reception, Patients. Nurse: Vitals queue, Patients. Doctor: Exam queue, Patients. Staff: own worklist. Administrator: Reports, Accounts, Audit log. & letan: Reception, Patients; dieuduong: Vitals queue, Patients; bsnoi: Exam queue, Patients; ktvxn: Order worklist -- Laboratory; ktvcdha: Order worklist -- Imaging; admin: Reports, Accounts, Audit log. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\textbf{TC-RBAC-02}\newline Role-based access control & \textbf{Forbidden pages and API calls are refused}\newline \emph{Input:} A nurse opens /\allowbreak{}accounts and /\allowbreak{}reports; calls GET /\allowbreak{}api/\allowbreak{}accounts and POST /\allowbreak{}api/\allowbreak{}encounters/\allowbreak{}1/\allowbreak{}prescriptions; an anonymous call to GET /\allowbreak{}api/\allowbreak{}patients & The pages redirect to the nurse's own queue; the API answers 403 FORBIDDEN for the nurse and 401 UNAUTHENTICATED without a token. & Both pages redirect to "Vitals queue"; GET /\allowbreak{}api/\allowbreak{}accounts $\rightarrow$ 403 FORBIDDEN; POST prescriptions $\rightarrow$ 403; anonymous GET /\allowbreak{}api/\allowbreak{}patients $\rightarrow$ 401 UNAUTHENTICATED. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Multilingual interface}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Multilingual interface}\label{tab:cases-i18n}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-I18N-01}\newline Multilingual interface & \textbf{Switch the interface between Vietnamese and English}\newline \emph{Input:} Press "VI" and then "EN" in the header & Menus, headings and messages change language at once; the choice is remembered after a reload. & Menu "Patients" $\leftrightarrow$ "Bệnh nhân" and the button "New patient" $\leftrightarrow$ "Thêm bệnh nhân"; Vietnamese stays after a reload. & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup
+\subsubsection{Responsive layout}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Test cases: Responsive layout}\label{tab:cases-resp}\\
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID / use case} & \textbf{Test case and input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status} \\ \midrule
+\endhead
+\bottomrule \endfoot
+\textbf{TC-RESP-01}\newline Responsive layout & \textbf{The application is usable on a phone-sized screen}\newline \emph{Input:} Viewport 390 $\times$ 844 px; open the patient list and the navigation menu & The menu collapses behind a burger button and opens on tap; the patient table scrolls horizontally instead of overflowing the page. & Menu hidden until the burger button is pressed; no horizontal overflow of the page (scrollWidth = clientWidth). & \textcolor{green!45!black}{\textbf{Passed}} \\ \midrule
+\end{longtable}\endgroup

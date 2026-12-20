@@ -246,7 +246,7 @@ R = xem, W = tạo/sửa.
 ## Phase 4 – Tư liệu cho báo cáo (bổ sung chương 3.4–3.6, 4, 5)
 
 - [ ] **T33** – Xuất ERD, sơ đồ quan hệ và state diagram (Encounter, Order, Account) sang `docs/diagrams/` (Mermaid và PNG) để dán vào mục 3.5–3.6. Ghi chú: hình 3.48 hiện đang nằm nhầm dưới mục "3.4.1 Login".
-- [x] **T34** – Viết nội dung chương 4: môi trường triển khai, ảnh chụp UI (Playwright tự chụp), bảng test case sinh từ lần chạy thật. Nằm ở `docs/chapter4/` (chỉ có ở máy, không commit vì repo công khai); bộ test sinh ảnh và kết quả ở `e2e/chapter4/`.
+- [x] **T34** – Viết nội dung chương 4: môi trường triển khai, ảnh chụp UI (Playwright tự chụp), bảng test case sinh từ lần chạy thật. Nằm ở `docs/chapter4/` (LaTeX, đã đưa lên repo theo yêu cầu của nhóm); bộ test sinh ảnh và kết quả ở `e2e/chapter4/`.
 - [ ] **T35** – Viết nháp chương 5 và kịch bản demo.
 
 ## Nhật ký quyết định

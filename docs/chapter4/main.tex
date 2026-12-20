@@ -1,0 +1,35 @@
+% Stand-alone wrapper to compile Chapter 4 on its own (Overleaf: set the compiler to XeLaTeX or pdfLaTeX).
+% To use the chapter inside the report, copy the packages below into your preamble and write \input{chapter4}.
+\documentclass[12pt,a4paper]{report}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}   % Vietnamese letters
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+\else
+  \usepackage{fontspec}      % XeLaTeX / LuaLaTeX: Unicode input as it is
+\fi
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}        % screenshots
+\usepackage{booktabs,longtable,array}  % tables
+\usepackage{xcolor}          % status colours, figure frames
+\usepackage{float}           % [H] placement
+\usepackage{caption}
+\usepackage{listings}        % command listing in Section 4.1
+\usepackage{tikz}            % architecture and state diagrams
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\begin{document}
+\tableofcontents
+\input{chapter4}
+\end{document}
