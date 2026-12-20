@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.core.crud import Page, check_version, get_or_404, paginate
 from app.core.deps import DB, require
@@ -88,6 +89,19 @@ def _set_status(db, acc_id: int, status: AccountStatus) -> Account:
 @router.post("/{account_id}/lock", response_model=AccountOut)
 def lock_account(account_id: int, db: DB, _: Admin):
     return _set_status(db, account_id, AccountStatus.LOCKED)
+
+
+@router.delete("/{account_id}", status_code=204)
+def delete_own_account(account_id: int, db: DB, admin: Admin):
+    """An administrator may delete only their own account; other accounts are locked, never deleted."""
+    if account_id != admin.id:
+        raise conflict("CANNOT_DELETE_OTHERS", "You can only delete your own account")
+    db.delete(admin)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise conflict("ACCOUNT_IN_USE", "This account is referenced by clinical records and cannot be deleted")
 
 
 

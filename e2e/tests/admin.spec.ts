@@ -68,24 +68,50 @@ test('accounts: validation, create, edit, role filter, and locking including sel
   await enter('matkhau1') // the password was changed before the account was locked
   await expect(nurse.getByText('Sai tên đăng nhập hoặc mật khẩu')).toBeVisible()
 
-  // An administrator cannot demote their own account, but can lock it.
-  const own = admin.locator('tbody tr').filter({ has: admin.getByRole('cell', { name: 'admin', exact: true }) })
-  await expect(own.getByRole('button', { name: 'Khóa' })).toBeVisible()
-  app.expectError('409 CANNOT_DEMOTE_SELF')
-  await own.getByRole('button', { name: 'Sửa' }).click()
-  await choose(admin, textbox(edit, 'Vai trò'), 'Bác sĩ')
-  await edit.getByRole('button', { name: 'Lưu' }).click()
-  await expect(admin.getByText('Không thể tự đổi vai trò của mình')).toBeVisible()
-  await edit.getByRole('button', { name: 'Hủy' }).click()
-
   await choose(admin, admin.getByPlaceholder('Vai trò'), 'Lễ tân')
   await expect(row(admin, 'letan')).toBeVisible()
   await expect(row(admin, 'bsnoi')).toHaveCount(0)
 
-  await choose(admin, admin.getByPlaceholder('Vai trò'), 'Quản trị viên')
+  // An administrator cannot demote their own account, but can lock it. Locking is final and
+  // `admin` is shared by every other test, so a throw-away administrator does it.
+  const ownName = `dd_${uniqueName().toLowerCase()}`
+  const api = await apiAs(app.baseURL, 'admin', 'admin123')
+  await api.post('/accounts', { username: ownName, full_name: 'Quản Trị Tạm', role: 'ADMIN', password: 'matkhau1' })
+  const self = await app.login(ownName, 'matkhau1')
+  await self.getByRole('link', { name: 'Tài khoản' }).click()
+  await choose(self, self.getByPlaceholder('Vai trò'), 'Quản trị viên')
+  const own = row(self, ownName)
+  await expect(own.getByRole('button', { name: 'Khóa' })).toBeVisible()
+  app.expectError('409 CANNOT_DEMOTE_SELF')
+  await own.getByRole('button', { name: 'Sửa' }).click()
+  const ownEdit = dialog(self, 'Sửa tài khoản')
+  await choose(self, textbox(ownEdit, 'Vai trò'), 'Bác sĩ')
+  await ownEdit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(self.getByText('Không thể tự đổi vai trò của mình')).toBeVisible()
+  await ownEdit.getByRole('button', { name: 'Hủy' }).click()
+
   await own.getByRole('button', { name: 'Khóa' }).click()
-  await confirmModal(admin, 'Khóa tài khoản admin?')
-  await expect(admin.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
+  await confirmModal(self, `Khóa tài khoản ${ownName}?`)
+  await expect(self.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
+})
+
+test('an administrator can delete only their own account', async ({ app }) => {
+  const ownName = `dd_${uniqueName().toLowerCase()}`
+  const api = await apiAs(app.baseURL, 'admin', 'admin123')
+  await api.post('/accounts', { username: ownName, full_name: 'Quản Trị Xóa', role: 'ADMIN', password: 'matkhau1' })
+  const self = await app.login(ownName, 'matkhau1')
+  await self.getByRole('link', { name: 'Tài khoản' }).click()
+  await choose(self, self.getByPlaceholder('Vai trò'), 'Quản trị viên')
+  await expect(row(self, 'admin').filter({ hasNot: self.getByText(ownName) }).getByRole('button', { name: 'Xóa' })).toHaveCount(0)
+  await row(self, ownName).getByRole('button', { name: 'Xóa' }).click()
+  await confirmModal(self, `Xóa tài khoản ${ownName}?`)
+  await expect(self.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
+
+  app.expectError('401 INVALID_CREDENTIALS')
+  await self.getByRole('textbox', { name: 'Tên đăng nhập' }).fill(ownName)
+  await self.getByLabel('Mật khẩu').first().fill('matkhau1')
+  await self.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(self.getByText('Sai tên đăng nhập hoặc mật khẩu')).toBeVisible()
 })
 
 test('reports follow the chosen date range', async ({ app }) => {

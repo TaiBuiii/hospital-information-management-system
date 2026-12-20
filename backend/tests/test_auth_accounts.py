@@ -112,3 +112,12 @@ def test_permission_matrix_enforced(role, client, make_user):
 
 def test_auth_helper_header(make_user):
     assert auth(make_user("ADMIN"))["Authorization"].startswith("Bearer ")
+
+
+def test_admin_can_delete_only_own_account(as_role, make_user, client):
+    admin = as_role("ADMIN")
+    other = make_user("NURSE", username="nurse_keep", password="pass1234")
+    err(admin.delete(f"/accounts/{other.id}"), 409, "CANNOT_DELETE_OTHERS")
+    assert ok(login(client, "nurse_keep", "pass1234"))
+    assert admin.delete(f"/accounts/{admin.user.id}").status_code == 204
+    err(admin.get("/accounts"), 401, "UNAUTHENTICATED")
