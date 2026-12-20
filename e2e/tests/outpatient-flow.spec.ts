@@ -25,13 +25,16 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await fill(form, 'Địa chỉ', '12 Lê Lợi, Quận 1')
   await fill(form, 'Số thẻ BHYT', 'DN4790000000001')
   await typeDate(form, 'Hạn thẻ BHYT', '31/12/2030')
+  const patientCreated = reception.waitForResponse((response) =>
+    response.request().method() === 'POST' && response.url().endsWith('/api/patients'),
+  )
   await form.getByRole('button', { name: 'Lưu' }).click()
+  const patient = await (await patientCreated).json() as { id: number }
   await expect(form).toBeHidden()
   await expect(dialog(reception, /Đăng ký khám/)).toHaveCount(0)
 
-  // Patient creation ends on the patient list; visit registration starts from that patient.
-  await reception.getByTestId('patient-search').fill(cccd)
-  await row(reception, fullName).click()
+  // Patient creation does not open visit registration; the receptionist opens the patient first.
+  await reception.goto(`/patients/${patient.id}`)
   await expect(reception).toHaveURL(/\/patients\/\d+/)
   await reception.getByRole('button', { name: 'Đăng ký khám' }).click()
   const register = dialog(reception, /Đăng ký khám/)

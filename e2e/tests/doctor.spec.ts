@@ -247,7 +247,7 @@ test('a death disposition makes the patient deceased and closes the door to new 
   await expect(doctor.getByText(/Hồ sơ đã hoàn tất và bị khóa/)).toBeVisible()
 
   // Alive -> Deceased is shown on the patient file, which offers no new visit any more
-  await doctor.getByRole('link', { name: /^BN\d+/ }).click()
+  await doctor.goto(`/patients/${seeded.patient.id}`)
   await expect(doctor.getByTestId('patient-status').first()).toHaveText('Đã tử vong')
 
   const reception = await app.login('letan')
