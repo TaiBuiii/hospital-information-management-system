@@ -1,14 +1,12 @@
 import { Badge, Button, Card, Group, Modal, PasswordInput, Select, Stack, Table, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { useDebouncedValue } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
-import { IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconPlus } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { Account, Page, Role } from '../api/types'
-import { useAuth } from '../auth'
 import { Empty, fieldErrors, fmtDate, Loading, notifyError, notifyOk, PageHeader, useAction } from '../components/common'
 import { DepartmentSelect } from '../components/pickers'
 
@@ -16,14 +14,11 @@ const ROLES: Role[] = ['ADMIN', 'RECEPTIONIST', 'NURSE', 'DOCTOR', 'PARACLINICAL
 
 export default function AccountsPage() {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const [search, setSearch] = useState('')
-  const [q] = useDebouncedValue(search, 300)
   const [role, setRole] = useState<string | null>(null)
   const [editing, setEditing] = useState<Account | 'new' | null>(null)
   const query = useQuery({
-    queryKey: ['accounts', q, role],
-    queryFn: () => api.get<Page<Account>>('/accounts', { q, role, size: 200 }),
+    queryKey: ['accounts', role],
+    queryFn: () => api.get<Page<Account>>('/accounts', { role, size: 200 }),
   })
   const lock = useAction((a: Account) => api.post(`/accounts/${a.id}/lock`), { invalidate: [['accounts']] })
 
@@ -34,8 +29,6 @@ export default function AccountsPage() {
       </PageHeader>
       <Card withBorder>
         <Group mb="md">
-          <TextInput leftSection={<IconSearch size={16} />} placeholder={t('account.username')} value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)} w={280} />
           <Select placeholder={t('account.role')} clearable value={role} onChange={setRole} w={220}
             data={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
         </Group>
@@ -77,7 +70,7 @@ export default function AccountsPage() {
                         {a.status === 'ACTIVE' && (
                           <Button size="xs" variant="subtle" onClick={() => setEditing(a)}>{t('common.edit')}</Button>
                         )}
-                        {a.status === 'ACTIVE' && a.id !== user?.id && (
+                        {a.status === 'ACTIVE' && (
                           <Button size="xs" variant="subtle" color="red"
                             onClick={() => modals.openConfirmModal({
                               title: t('account.lockConfirm', { name: a.username }),

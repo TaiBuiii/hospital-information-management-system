@@ -214,7 +214,7 @@ R = xem, W = tạo/sửa.
   - Xong khi: một endpoint trả đủ dữ liệu, có test.
 
 - [x] **T23 – Account management (UC47–50)**
-  - Thêm, sửa (đổi mật khẩu thì hash lại), khóa account, tìm theo username hoặc role. Không cho admin tự khóa chính mình.
+  - Thêm, sửa (đổi mật khẩu thì hash lại), khóa account và lọc theo role. Admin có thể tự khóa account; account đã khóa không đăng nhập hoặc được chỉnh sửa lại.
   - Xong khi: test username trùng, đổi mật khẩu, account bị khóa không login được.
 
 - [x] **T24 – Báo cáo cho admin (UC55–58)**
@@ -266,7 +266,7 @@ Ghi lại mọi quyết định phát sinh trong lúc làm, mỗi quyết địn
 - (T24) "Hôm nay" và ngày trong báo cáo tính theo `Asia/Ho_Chi_Minh`.
 - (Triển khai) Một web service Render (Docker, `Dockerfile` ở gốc) + Postgres Supabase qua session pooler. Mọi bảng bật RLS; **migration thêm bảng mới phải bật RLS cho bảng đó**.
 - (T26) In bệnh án là tùy chọn, chưa làm. (T33, T35) Tư liệu báo cáo chưa làm.
-- (Spec 19/12/2026) Tài khoản: `LOCKED` là trạng thái cuối – bỏ API và nút mở khóa, khóa có hộp xác nhận, tài khoản đã khóa không sửa được (409 `ACCOUNT_LOCKED_READONLY`); không tự khóa hoặc tự đổi vai trò của mình.
+- (Spec 20/12/2026) Tài khoản: bỏ tìm kiếm ở màn quản lý, lọc theo role; admin được tự khóa và bị đưa về đăng nhập, nhưng không được tự đổi role. `LOCKED` là trạng thái cuối – không mở khóa hoặc sửa account đã khóa (409 `ACCOUNT_LOCKED_READONLY`).
 - (Spec 19/12/2026) Đơn thuốc không gắn chẩn đoán nữa (bỏ `prescription.diagnosis_id`). Trạng thái `ORDERED` → `CANCELLED` (`POST /prescriptions/{id}/cancel`, cuối cùng, không sửa được nữa: 409 `PRESCRIPTION_CANCELLED`). Khi khám đang diễn ra bác sĩ nào cũng sửa/hủy được; sau `COMPLETED` chỉ bác sĩ phụ trách. Mỗi dòng bắt buộc thuốc, liều, số lượng và hướng dẫn sử dụng; đường dùng, tần suất, số ngày là tùy chọn. Thống kê chỉ đếm đơn `ORDERED`.
 - (Spec 19/12/2026) Sinh hiệu có thêm SpO2 (tùy chọn, 50–100, DB có CHECK) và biểu đồ SpO2 ở tab Thống kê.
 - (Spec 19/12/2026) `patient.status` = `ALIVE` | `DECEASED`. Disposition `DEATH` chuyển bệnh nhân sang `DECEASED` (cả dữ liệu cũ khi migrate); đăng ký khám cho bệnh nhân đã mất bị từ chối (409 `PATIENT_DECEASED`).

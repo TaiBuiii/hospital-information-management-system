@@ -54,8 +54,8 @@ def test_admin_manages_accounts(as_role, client):
                                                 "version": 1}), 409, "STALE_VERSION")
     assert ok(login(client, "ktv.lab2", "newpass99"))
 
-    err(admin.post(f"/accounts/{admin.user.id}/lock"), 409, "CANNOT_LOCK_SELF")
-    [mine] = ok(admin.get("/accounts", params={"q": admin.user.username}))["items"]
+    mine = next(a for a in ok(admin.get("/accounts", params={"size": 200}))["items"]
+                if a["id"] == admin.user.id)
     err(admin.put(f"/accounts/{mine['id']}", {"username": mine["username"], "full_name": mine["full_name"],
                                                "role": "NURSE", "version": mine["version"]}),
         409, "CANNOT_DEMOTE_SELF")
@@ -65,6 +65,10 @@ def test_admin_manages_accounts(as_role, client):
     assert audit["total"] >= 2
     assert all("password_hash" not in a["changes"] for a in audit["items"])
     assert any(a["changes"].get("password") == "changed" for a in audit["items"])
+
+    self_locked = ok(admin.post(f"/accounts/{admin.user.id}/lock"))
+    assert self_locked["status"] == "LOCKED"
+    err(admin.get("/accounts"), 401, "ACCOUNT_LOCKED")
 
 
 def test_locked_user_token_rejected(as_role, db):

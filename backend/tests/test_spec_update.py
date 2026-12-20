@@ -120,7 +120,7 @@ def test_a_locked_account_cannot_be_unlocked_or_edited(as_role, client):
     assert admin.post(f"/accounts/{acc['id']}/unlock").status_code in (404, 405)
     body = {"username": "tam.khoa", "full_name": "Đổi Tên", "role": "NURSE", "version": locked["version"]}
     err(admin.put(f"/accounts/{acc['id']}", body), 409, "ACCOUNT_LOCKED_READONLY")
-    shown = next(a for a in ok(admin.get("/accounts", params={"q": "tam.khoa"}))["items"])
+    shown = next(a for a in ok(admin.get("/accounts", params={"size": 200}))["items"] if a["id"] == acc["id"])
     assert shown["status"] == "LOCKED" and shown["full_name"] == "Tạm Khóa"
 
 

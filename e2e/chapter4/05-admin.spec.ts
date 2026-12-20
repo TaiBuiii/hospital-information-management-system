@@ -23,8 +23,6 @@ tc({
   await shot(admin, 'account-form')
   await form.getByRole('button', { name: 'Save' }).click()
   await expect(form).toBeHidden()
-  await admin.getByPlaceholder('Username').fill(username)
-  await expect(admin.locator('tbody tr')).toHaveCount(1)
   await expect(row(admin, username)).toContainText('Active')
   const nurse = await app.page(username)
   await signIn(nurse, username, 'matkhau1')
@@ -75,7 +73,6 @@ tc({
   await signIn(nurse, username, 'matkhau1')
 
   await admin.getByRole('link', { name: 'Accounts' }).click()
-  await admin.getByPlaceholder('Username').fill(username)
   await row(admin, username).getByRole('button', { name: 'Lock' }).click()
   await shot(admin, 'account-lock-confirm')
   await confirmModal(admin, `Lock account ${username}?`)
@@ -101,22 +98,25 @@ tc({
 })
 
 tc({
-  id: 'TC-ACC-04', uc: 'UC49, UC50', title: 'An administrator cannot lock or demote their own account',
+  id: 'TC-ACC-04', uc: 'UC49, UC50', title: 'An administrator can lock their own account but cannot demote it',
   input: 'Admin opens the own row; tries to change the own role to Doctor',
-  expected: 'No "Lock" button on the own row; 409 CANNOT_DEMOTE_SELF "You cannot change your own role or lock yourself".',
+  expected: 'The own row has a Lock button; 409 CANNOT_DEMOTE_SELF prevents role change; confirming Lock signs the admin out.',
 }, async ({ app, actual }) => {
   const admin = await app.login('admin', 'admin123')
   await admin.getByRole('link', { name: 'Accounts' }).click()
-  await admin.getByPlaceholder('Username').fill('admin')
   const own = admin.locator('tbody tr').filter({ has: admin.getByRole('cell', { name: 'admin', exact: true }) })
-  await expect(own.getByRole('button', { name: 'Lock' })).toHaveCount(0)
+  await expect(own.getByRole('button', { name: 'Lock' })).toBeVisible()
   app.expectError('409 CANNOT_DEMOTE_SELF')
   await own.getByRole('button', { name: 'Edit' }).click()
   const edit = dialog(admin, 'Edit account')
   await choose(admin, textbox(edit, 'Role'), 'Doctor')
   await edit.getByRole('button', { name: 'Save' }).click()
-  await expect(admin.getByText('You cannot change your own role or lock yourself')).toBeVisible()
-  actual('No "Lock" button on the own row; the role change is refused with the message above.')
+  await expect(admin.getByText('You cannot change your own role')).toBeVisible()
+  await edit.getByRole('button', { name: 'Cancel' }).click()
+  await own.getByRole('button', { name: 'Lock' }).click()
+  await confirmModal(admin, 'Lock account admin?')
+  await expect(admin.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  actual('The admin cannot change their own role, but can confirm self-lock and is returned to the sign-in screen.')
 })
 
 tc({
