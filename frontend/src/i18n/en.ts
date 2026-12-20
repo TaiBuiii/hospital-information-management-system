@@ -125,7 +125,6 @@ const en: Dict = {
     list: 'Encounters',
     new: 'New visit',
     pickPatient: 'Find an existing patient',
-    searchHint: 'Search by encounter code or chief complaint',
   },
   vitals: {
     range: 'Between {{min}} and {{max}}',
@@ -179,7 +178,6 @@ const en: Dict = {
   },
   rx: {
     positive: 'Must be greater than 0',
-    searchDrug: 'Search by drug name',
     defaultDosage: '1 tablet',
     title: 'Prescriptions',
     new: 'Prescribe',

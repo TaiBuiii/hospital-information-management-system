@@ -102,7 +102,7 @@ Row Level Security để API công khai của Supabase không đọc được. G
 backend/    FastAPI + SQLAlchemy + Alembic + PostgreSQL
 frontend/   React + TypeScript + Mantine
 e2e/        Playwright (tests/: luồng nghiệp vụ, chapter4/: test case và ảnh cho báo cáo)
-docs/       kế hoạch TASKS.md (file PDF báo cáo đồ án chỉ để ở máy, không commit)
+docs/       TASKS.md, DATABASE.md, chapter4/ (file PDF đặc tả chỉ để ở máy, không commit)
 ```
 
-Quy tắc nghiệp vụ và các quyết định thiết kế nằm trong [docs/TASKS.md](docs/TASKS.md).
+Quy tắc nghiệp vụ và các quyết định thiết kế nằm trong [docs/TASKS.md](docs/TASKS.md). Lược đồ cơ sở dữ liệu (sơ đồ ER, từng bảng và cột, ràng buộc, trigger) nằm trong [docs/DATABASE.md](docs/DATABASE.md); tài liệu này được sinh từ DB đã migrate bằng `backend/scripts/gen_schema_doc.py`.

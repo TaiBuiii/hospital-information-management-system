@@ -119,12 +119,6 @@ test('SOAP overview, diagnoses, orders and prescriptions can be searched and cha
   await expect(cancelled.getByRole('button')).toHaveCount(0)
   await expect(doctor.getByTestId('rx-ORDERED')).toHaveCount(1)
 
-  const drug = doctor.getByPlaceholder('Tìm theo tên thuốc')
-  await drug.fill('khongco')
-  await expect(doctor.getByText('Chưa có dữ liệu')).toBeVisible()
-  await drug.fill('amlo')
-  await expect(row(doctor, 'Amlodipin')).toBeVisible()
-  await drug.fill('')
   const on = doctor.getByRole('textbox', { name: 'Ngày kê' })
   await on.fill(dayFromNow(-1))
   await on.press('Tab')

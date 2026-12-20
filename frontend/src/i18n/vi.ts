@@ -123,7 +123,6 @@ const vi = {
     list: 'Danh sách lượt khám',
     new: 'Tiếp đón mới',
     pickPatient: 'Tìm bệnh nhân đã có',
-    searchHint: 'Tìm theo mã lượt khám hoặc lý do khám',
   },
   vitals: {
     range: 'Trong khoảng {{min}}–{{max}}',
@@ -177,7 +176,6 @@ const vi = {
   },
   rx: {
     positive: 'Phải lớn hơn 0',
-    searchDrug: 'Tìm theo tên thuốc',
     defaultDosage: '1 viên',
     title: 'Đơn thuốc',
     new: 'Kê đơn',
