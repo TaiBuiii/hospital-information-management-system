@@ -3,10 +3,11 @@ import {
   apiAs, choose, confirmModal, dayFromNow, dialog, expect, fill, row, signIn, test, textbox, uniqueName, visit,
 } from './support.ts'
 
-test('accounts: validation, create, edit, password, and lock (final)', async ({ app }) => {
+test('accounts: validation, create, edit, role filter, and locking including self-lock', async ({ app }) => {
   const username = `dd_${uniqueName().toLowerCase()}`
   const admin = await app.login('admin', 'admin123')
   await admin.getByRole('link', { name: 'Tài khoản' }).click()
+  await expect(admin.getByPlaceholder('Tên đăng nhập')).toHaveCount(0)
   await admin.getByRole('button', { name: 'Thêm tài khoản' }).click()
   const form = dialog(admin, 'Thêm tài khoản')
   const password = form.getByLabel('Mật khẩu').first()
@@ -33,9 +34,6 @@ test('accounts: validation, create, edit, password, and lock (final)', async ({ 
   await form.getByRole('button', { name: 'Lưu' }).click()
   await expect(form).toBeHidden()
 
-  const search = admin.getByPlaceholder('Tên đăng nhập')
-  await search.fill(username)
-  await expect(admin.locator('tbody tr')).toHaveCount(1)
   await expect(row(admin, username)).toContainText('Khoa Nhi')
 
   const nurse = await app.page(username)
@@ -70,21 +68,24 @@ test('accounts: validation, create, edit, password, and lock (final)', async ({ 
   await enter('matkhau1') // the password was changed before the account was locked
   await expect(nurse.getByText('Sai tên đăng nhập hoặc mật khẩu')).toBeVisible()
 
-  // an administrator cannot lock or demote their own account
-  await search.fill('admin')
+  // An administrator cannot demote their own account, but can lock it.
   const own = admin.locator('tbody tr').filter({ has: admin.getByRole('cell', { name: 'admin', exact: true }) })
-  await expect(own.getByRole('button', { name: 'Khóa' })).toHaveCount(0)
+  await expect(own.getByRole('button', { name: 'Khóa' })).toBeVisible()
   app.expectError('409 CANNOT_DEMOTE_SELF')
   await own.getByRole('button', { name: 'Sửa' }).click()
   await choose(admin, textbox(edit, 'Vai trò'), 'Bác sĩ')
   await edit.getByRole('button', { name: 'Lưu' }).click()
-  await expect(admin.getByText('Không thể tự đổi vai trò hoặc khóa chính mình')).toBeVisible()
+  await expect(admin.getByText('Không thể tự đổi vai trò của mình')).toBeVisible()
   await edit.getByRole('button', { name: 'Hủy' }).click()
 
-  await search.fill('')
   await choose(admin, admin.getByPlaceholder('Vai trò'), 'Lễ tân')
   await expect(row(admin, 'letan')).toBeVisible()
   await expect(row(admin, 'bsnoi')).toHaveCount(0)
+
+  await choose(admin, admin.getByPlaceholder('Vai trò'), 'Quản trị viên')
+  await own.getByRole('button', { name: 'Khóa' }).click()
+  await confirmModal(admin, 'Khóa tài khoản admin?')
+  await expect(admin.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
 })
 
 test('reports follow the chosen date range', async ({ app }) => {

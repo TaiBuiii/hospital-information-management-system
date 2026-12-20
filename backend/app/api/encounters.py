@@ -84,7 +84,10 @@ def search_encounters(
         stmt = stmt.where(Encounter.patient_id == patient_id)
     if q:
         full = func.concat(Patient.surname, " ", Patient.forename)
-        stmt = stmt.where(or_(Encounter.code.ilike(f"%{q}%"), Patient.cccd.like(f"{q}%"), match(full, q)))
+        stmt = stmt.where(
+            or_(Encounter.code.ilike(f"%{q}%"), match(Encounter.chief_complaint, q),
+                Patient.cccd.like(f"{q}%"), match(full, q))
+        )
     stmt = stmt.order_by(
         Encounter.registered_date.desc(), Encounter.is_priority.desc(), Encounter.queue_number
     )
@@ -237,7 +240,7 @@ def save_examination(encounter_id: int, body: ExaminationIn, db: DB, user: _user
 
 # ---------- diagnoses ----------
 @router.get("/{encounter_id}/diagnoses", response_model=list[DiagnosisOut])
-def search_diagnoses(encounter_id: int, db: DB, _: _user(Perm.CLINICAL_READ), q: str | None = None):
+def search_diagnoses(encounter_id: int, db: DB, _: _user(Perm.DIAGNOSIS_READ), q: str | None = None):
     stmt = select(Diagnosis).join(Diagnosis.icd10).where(Diagnosis.encounter_id == encounter_id)
     if q:
         stmt = stmt.where(or_(Diagnosis.icd10_code.ilike(f"{q}%"), match(Icd10.name_vi, q), match(Icd10.name_en, q)))

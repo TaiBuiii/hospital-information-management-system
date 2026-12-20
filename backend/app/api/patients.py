@@ -165,7 +165,7 @@ def patient_record(patient_id: int, db: DB, user: _user(Perm.CLINICAL_READ)):
 
     vitals = by_enc(VitalSigns, VitalSigns.measured_at)
     exams = by_enc(Examination, Examination.id)
-    diags = by_enc(Diagnosis, Diagnosis.diagnosed_at)
+    diags = by_enc(Diagnosis, Diagnosis.diagnosed_at, Perm.DIAGNOSIS_READ)
     rxs = by_enc(Prescription, Prescription.prescribed_at, Perm.RX_READ)
     orders = by_enc(ParaclinicalOrder, ParaclinicalOrder.ordered_at, Perm.ORDER_READ)
     disps = by_enc(EncounterDisposition, EncounterDisposition.id, Perm.DISPOSITION_READ)

@@ -123,6 +123,7 @@ const vi = {
     list: 'Danh sách lượt khám',
     new: 'Tiếp đón mới',
     pickPatient: 'Tìm bệnh nhân đã có',
+    searchHint: 'Tìm theo mã lượt khám hoặc lý do khám',
   },
   vitals: {
     range: 'Trong khoảng {{min}}–{{max}}',
@@ -251,6 +252,12 @@ const vi = {
     locked: 'Hồ sơ đã hoàn tất và bị khóa. Chỉ bác sĩ phụ trách được chỉnh sửa.',
     notStarted: 'Chưa bắt đầu khám. Bấm "Bắt đầu khám" để chỉnh sửa.',
   },
+  soap: {
+    subjective: 'S — Chủ quan',
+    objective: 'O — Khách quan',
+    assessment: 'A — Đánh giá',
+    plan: 'P — Kế hoạch',
+  },
   record: {
     title: 'Bệnh án tổng hợp',
     encounters: 'Các lượt khám',
@@ -320,8 +327,7 @@ const vi = {
     STALE_VERSION: 'Dữ liệu đã được người khác thay đổi. Vui lòng tải lại rồi thử lại',
     CCCD_EXISTS: 'CCCD đã tồn tại trong hệ thống',
     USERNAME_EXISTS: 'Tên đăng nhập đã tồn tại',
-    CANNOT_LOCK_SELF: 'Không thể tự khóa tài khoản của mình',
-    CANNOT_DEMOTE_SELF: 'Không thể tự đổi vai trò hoặc khóa chính mình',
+    CANNOT_DEMOTE_SELF: 'Không thể tự đổi vai trò của mình',
     OPEN_ENCOUNTER_EXISTS: 'Bệnh nhân đang có lượt khám chưa hoàn tất tại khoa này',
     INSURANCE_INVALID: 'Bệnh nhân không có thẻ BHYT còn hạn',
     INVALID_TRANSITION: 'Thao tác không phù hợp với trạng thái hiện tại của lượt khám',

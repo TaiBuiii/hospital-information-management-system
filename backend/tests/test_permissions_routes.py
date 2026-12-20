@@ -49,7 +49,7 @@ ROUTES = {
     ("put", "/api/vitals/{vitals_id}"): P.VITALS_WRITE,
     ("get", "/api/encounters/{encounter_id}/examination"): P.CLINICAL_READ,
     ("put", "/api/encounters/{encounter_id}/examination"): P.CLINICAL_WRITE,
-    ("get", "/api/encounters/{encounter_id}/diagnoses"): P.CLINICAL_READ,
+    ("get", "/api/encounters/{encounter_id}/diagnoses"): P.DIAGNOSIS_READ,
     ("post", "/api/encounters/{encounter_id}/diagnoses"): P.CLINICAL_WRITE,
     ("put", "/api/diagnoses/{diagnosis_id}"): P.CLINICAL_WRITE,
     ("get", "/api/encounters/{encounter_id}/dispositions"): P.DISPOSITION_READ,

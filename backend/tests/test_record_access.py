@@ -18,7 +18,5 @@ def test_record_hides_what_the_role_may_not_read(as_role):
     [full] = ok(doctor.get(f"/patients/{pid}/record"))["encounters"]
     assert len(full["orders"]) == len(full["prescriptions"]) == len(full["dispositions"]) == 1
 
-    [seen] = ok(nurse.get(f"/patients/{pid}/record"))["encounters"]
-    assert seen["diagnoses"] and seen["vitals"]  # allowed
-    assert seen["orders"] == seen["prescriptions"] == seen["dispositions"] == []
+    err(nurse.get(f"/patients/{pid}/record"), 403, "FORBIDDEN")
     err(nurse.get(f"/encounters/{enc['id']}/dispositions"), 403, "FORBIDDEN")

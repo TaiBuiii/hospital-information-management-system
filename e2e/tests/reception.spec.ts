@@ -48,7 +48,7 @@ test('patient form validates, rejects a duplicate CCCD, and search ignores accen
   await fill(form, 'Tên', forename)
   await typeDate(form, 'Ngày sinh', '29/02/2000')
   await form.getByRole('button', { name: 'Lưu' }).click()
-  await dialog(page, /Đăng ký khám/).getByRole('button', { name: 'Hủy' }).click()
+  await expect(dialog(page, /Đăng ký khám/)).toHaveCount(0)
 
   // search: no accents, lower case, any order of the common parts
   const search = page.getByTestId('patient-search')

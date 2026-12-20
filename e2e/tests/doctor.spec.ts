@@ -1,50 +1,16 @@
-/** Doctor: UC14–18 examination and diagnosis, UC24–33 prescriptions and orders, UC65–66 disposition. */
+/** Doctor: SOAP overview, diagnoses, prescriptions, orders, and dispositions. */
 import {
-  apiAs, choose, confirmModal, dayFromNow, dialog, expect, fill, row, signIn, test, textbox, typeDate, visit,
+  apiAs, choose, confirmModal, dayFromNow, dialog, expect, fill, row, test, textbox, typeDate, visit,
 } from './support.ts'
 
-test('examination, diagnoses, orders and prescriptions can be changed and searched', async ({ app, baseURL }) => {
+test('SOAP overview, diagnoses, orders and prescriptions can be searched and changed', async ({ app, baseURL }) => {
   const seeded = await visit(baseURL!, 'IN_PROGRESS')
   const doctor = await app.login('bsnoi')
   await doctor.goto(`/encounters/${seeded.encounter.id}`)
   const tab = (name: string) => doctor.getByRole('tab', { name }).click()
 
-  // ----- examination, then the same record edited in a second window -----
-  await tab('Khám bệnh')
-  const save = doctor.getByRole('button', { name: 'Lưu' })
-  await expect(save).toBeDisabled()
-  const other = await app.page('bsnoi-2')
-  await signIn(other, 'bsnoi')
-  await other.goto(`/encounters/${seeded.encounter.id}`)
-  await other.getByRole('tab', { name: 'Khám bệnh' }).click()
-  await expect(textbox(other, 'Triệu chứng / bệnh sử')).toHaveValue('')
-
-  await fill(doctor, 'Triệu chứng / bệnh sử', 'Đau đầu 2 ngày')
-  // hold the save in flight and keep typing: what is typed meanwhile must survive the response
-  let release = () => {}
-  const held = new Promise<void>((resolve) => (release = resolve))
-  await doctor.route('**/examination', async (route) => {
-    if (route.request().method() === 'PUT') await held
-    await route.continue()
-  })
-  await save.click()
-  await fill(doctor, 'Khám thực thể', 'Tỉnh, tiếp xúc tốt')
-  release()
-  await expect(doctor.getByText('Đã lưu')).toBeVisible()
-  await expect(textbox(doctor, 'Khám thực thể')).toHaveValue('Tỉnh, tiếp xúc tốt')
-  await doctor.unroute('**/examination')
-  await save.click()
-  await expect(save).toBeDisabled()
-
-  app.expectError('409 STALE_VERSION')
-  await fill(other, 'Triệu chứng / bệnh sử', 'Bản ghi đè')
-  await other.getByRole('button', { name: 'Lưu' }).click()
-  await expect(other.getByText('Dữ liệu đã được người khác thay đổi')).toBeVisible()
-  await expect(textbox(other, 'Triệu chứng / bệnh sử')).toHaveValue('Đau đầu 2 ngày') // reloaded
-  await doctor.reload()
-  await tab('Khám bệnh')
-  await expect(textbox(doctor, 'Triệu chứng / bệnh sử')).toHaveValue('Đau đầu 2 ngày')
-  await expect(textbox(doctor, 'Khám thực thể')).toHaveValue('Tỉnh, tiếp xúc tốt')
+  await expect(doctor.getByRole('tab', { name: 'Khám bệnh' })).toHaveCount(0)
+  await expect(doctor.getByText('Đau đầu, mệt mỏi', { exact: true })).toBeVisible()
 
   // ----- diagnoses -----
   await tab('Chẩn đoán')
@@ -167,12 +133,10 @@ test('examination, diagnoses, orders and prescriptions can be changed and search
   await on.press('Tab')
   await expect(row(doctor, 'Amlodipin')).toBeVisible()
 
-  // medication history on the patient page (UC29)
-  await doctor.getByRole('link', { name: /^BN\d+/ }).click()
-  await doctor.getByRole('tab', { name: 'Lịch sử dùng thuốc' }).click()
-  await expect(row(doctor, 'Amlodipin')).toBeVisible()
-  await doctor.getByPlaceholder('Tìm theo tên thuốc').fill('khongco')
-  await expect(doctor.getByText('Chưa có dữ liệu')).toBeVisible()
+  // medication history is not a patient page section
+  await doctor.goto(`/patients/${seeded.patient.id}`)
+  await expect(doctor.getByRole('tab', { name: 'Lịch sử dùng thuốc' })).toHaveCount(0)
+  await expect(doctor.getByRole('tab', { name: 'Tiền sử' })).toBeVisible()
 })
 
 test('disposition rules, then the closed record stays with its doctor', async ({ app, baseURL }) => {
@@ -223,11 +187,9 @@ test('disposition rules, then the closed record stays with its doctor', async ({
   await expect(row(doctor, 'Hẹn tái khám')).toContainText(dayFromNow(14))
   await expect(doctor.getByRole('checkbox')).toHaveCount(0)
 
-  // Q6: the attending doctor may still correct the closed record, but cannot order anything
-  await doctor.getByRole('tab', { name: 'Khám bệnh' }).click()
-  await fill(doctor, 'Hướng điều trị', 'Bổ sung sau khi đóng hồ sơ')
-  await doctor.getByRole('button', { name: 'Lưu' }).click()
-  await expect(doctor.getByRole('button', { name: 'Lưu' })).toBeDisabled()
+  // The encounter view keeps the SOAP overview and separate management pages after completion.
+  await doctor.goto(url)
+  await expect(doctor.getByRole('tab', { name: 'Khám bệnh' })).toHaveCount(0)
   await doctor.getByRole('tab', { name: 'Chỉ định cận lâm sàng' }).click()
   await expect(doctor.getByRole('button', { name: 'Chỉ định', exact: true })).toHaveCount(0)
 
@@ -241,10 +203,7 @@ test('disposition rules, then the closed record stays with its doctor', async ({
   const cardio = await app.login('bstim')
   await cardio.goto(url)
   await expect(cardio.getByText(/Hồ sơ đã hoàn tất và bị khóa/)).toBeVisible()
-  await cardio.getByRole('tab', { name: 'Khám bệnh' }).click()
-  await expect(textbox(cardio, 'Hướng điều trị')).toHaveValue('Bổ sung sau khi đóng hồ sơ')
-  await expect(textbox(cardio, 'Hướng điều trị')).not.toBeEditable()
-  await expect(cardio.getByRole('button', { name: 'Lưu' })).toHaveCount(0)
+  await expect(cardio.getByRole('tab', { name: 'Khám bệnh' })).toHaveCount(0)
   await cardio.getByRole('tab', { name: 'Chẩn đoán' }).click()
   await expect(row(cardio, 'J00')).toBeVisible()
   await expect(cardio.getByRole('button', { name: 'Thêm chẩn đoán' })).toHaveCount(0)
@@ -255,6 +214,7 @@ test('disposition rules, then the closed record stays with its doctor', async ({
   // a nurse cannot touch a closed record either
   const nurse = await app.login('dieuduong')
   await nurse.goto(url)
+  await nurse.getByRole('tab', { name: 'Sinh hiệu' }).click()
   await expect(row(nurse, '120/80')).toBeVisible()
   await expect(nurse.getByRole('button', { name: 'Đo sinh hiệu' })).toHaveCount(0)
   await expect(nurse.getByRole('button', { name: 'Sửa' })).toHaveCount(0)
@@ -287,7 +247,7 @@ test('a death disposition makes the patient deceased and closes the door to new 
   await expect(doctor.getByText(/Hồ sơ đã hoàn tất và bị khóa/)).toBeVisible()
 
   // Alive -> Deceased is shown on the patient file, which offers no new visit any more
-  await doctor.getByRole('link', { name: /^BN\d+/ }).click()
+  await doctor.goto(`/patients/${seeded.patient.id}`)
   await expect(doctor.getByTestId('patient-status').first()).toHaveText('Đã tử vong')
 
   const reception = await app.login('letan')

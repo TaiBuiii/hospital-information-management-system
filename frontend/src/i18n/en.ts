@@ -125,6 +125,7 @@ const en: Dict = {
     list: 'Encounters',
     new: 'New visit',
     pickPatient: 'Find an existing patient',
+    searchHint: 'Search by encounter code or chief complaint',
   },
   vitals: {
     range: 'Between {{min}} and {{max}}',
@@ -253,6 +254,12 @@ const en: Dict = {
     locked: 'This record is completed and locked. Only the attending doctor can edit it.',
     notStarted: 'The exam has not started. Click "Start exam" to edit.',
   },
+  soap: {
+    subjective: 'S — Subjective',
+    objective: 'O — Objective',
+    assessment: 'A — Assessment',
+    plan: 'P — Plan',
+  },
   record: {
     title: 'Medical record',
     encounters: 'Encounters',
@@ -322,8 +329,7 @@ const en: Dict = {
     STALE_VERSION: 'Someone else changed this data. Reload and try again',
     CCCD_EXISTS: 'This citizen ID already exists',
     USERNAME_EXISTS: 'This username already exists',
-    CANNOT_LOCK_SELF: 'You cannot lock your own account',
-    CANNOT_DEMOTE_SELF: 'You cannot change your own role or lock yourself',
+    CANNOT_DEMOTE_SELF: 'You cannot change your own role',
     OPEN_ENCOUNTER_EXISTS: 'The patient already has an open encounter in this department',
     INSURANCE_INVALID: 'The patient has no valid health insurance',
     INVALID_TRANSITION: 'This action is not allowed in the current encounter status',

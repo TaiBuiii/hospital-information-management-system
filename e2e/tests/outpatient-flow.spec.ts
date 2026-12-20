@@ -25,8 +25,18 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await fill(form, 'Địa chỉ', '12 Lê Lợi, Quận 1')
   await fill(form, 'Số thẻ BHYT', 'DN4790000000001')
   await typeDate(form, 'Hạn thẻ BHYT', '31/12/2030')
+  const patientCreated = reception.waitForResponse((response) =>
+    response.request().method() === 'POST' && response.url().endsWith('/api/patients'),
+  )
   await form.getByRole('button', { name: 'Lưu' }).click()
+  const patient = await (await patientCreated).json() as { id: number }
+  await expect(form).toBeHidden()
+  await expect(dialog(reception, /Đăng ký khám/)).toHaveCount(0)
 
+  // Patient creation does not open visit registration; the receptionist opens the patient first.
+  await reception.goto(`/patients/${patient.id}`)
+  await expect(reception).toHaveURL(/\/patients\/\d+/)
+  await reception.getByRole('button', { name: 'Đăng ký khám' }).click()
   const register = dialog(reception, /Đăng ký khám/)
   await choose(reception, textbox(register, 'Khoa'), 'Khoa Nội tổng quát')
   await fill(register, 'Lý do khám', 'Sốt, đau họng 3 ngày')
@@ -36,6 +46,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await expect(register).toBeHidden()
   await expect(reception.getByText(/Đã đăng ký lượt khám KB\d{6}-NOI-\d{3}, STT \d+/)).toBeVisible()
   // the date typed as DD/MM must be stored as April 5th, not May 4th
+  await reception.goto('/patients')
   await reception.getByTestId('patient-search').fill(cccd)
   await expect(row(reception, fullName)).toContainText('05/04/1990')
   await shot(reception, '01-patient-registered')
@@ -63,6 +74,10 @@ test('full outpatient visit across all roles', async ({ app }) => {
   const encounterUrl = new URL(doctor.url()).pathname
   await expect(doctor.getByText('Đang khám')).toBeVisible()
 
+  await doctor.getByRole('link', { name: /^BN\d+/ }).click()
+  const patientUrl = new URL(doctor.url()).pathname
+  await expect(doctor).toHaveURL(/\/patients\/\d+/)
+  await doctor.getByRole('tab', { name: 'Tiền sử' }).click()
   await doctor.getByRole('button', { name: 'Thêm tiền sử' }).click()
   const history = dialog(doctor, 'Thêm tiền sử')
   await history.getByText('Dị ứng', { exact: true }).click()
@@ -72,14 +87,11 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await history.getByRole('button', { name: 'Lưu' }).click()
   await expect(history).toBeHidden()
   await expect(row(doctor, 'Dị ứng Penicillin')).toBeVisible()
-  await shot(doctor, '03-overview')
+  await shot(doctor, '03-patient-history')
 
-  await doctor.getByRole('tab', { name: 'Khám bệnh' }).click()
-  await fill(doctor, 'Triệu chứng / bệnh sử', 'Sốt 38.5, đau rát họng, ho khan')
-  await fill(doctor, 'Khám thực thể', 'Họng đỏ, amidan sưng')
-  await fill(doctor, 'Hướng điều trị', 'Xét nghiệm máu, X-quang phổi')
-  await doctor.getByRole('button', { name: 'Lưu' }).click()
-  await expect(doctor.getByRole('button', { name: 'Lưu' })).toBeDisabled()
+  await doctor.goto(encounterUrl)
+  await expect(doctor.getByRole('tab', { name: 'Khám bệnh' })).toHaveCount(0)
+  await expect(doctor.getByText('Sốt, đau họng 3 ngày', { exact: true })).toBeVisible()
 
   await doctor.getByRole('tab', { name: 'Chẩn đoán' }).click()
   await doctor.getByRole('button', { name: 'Thêm chẩn đoán' }).click()
@@ -216,12 +228,16 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await expect(doctor.getByRole('tabpanel').getByText('Hẹn tái khám')).toBeVisible()
   await shot(doctor, '09-completed')
 
-  // ---------- doctor: comprehensive record + statistics (UC59–63) ----------
-  await doctor.getByRole('link', { name: /^BN\d+/ }).click()
-  await expect(doctor.getByText('Dị ứng: Penicillin')).toBeVisible()
-  await expect(doctor.getByText(/J03 – Viêm amidan cấp/).first()).toBeVisible()
-  await expect(doctor.getByRole('cell', { name: /Paracetamol 500mg/ })).toBeVisible()
-  await shot(doctor, '10-record')
+  // ---------- patient: history and statistics (UC59–63) ----------
+  await doctor.goto(patientUrl)
+  await doctor.getByRole('tab', { name: 'Tiền sử' }).click()
+  await expect(row(doctor, 'Dị ứng Penicillin')).toBeVisible()
+  await expect(doctor.getByRole('tab', { name: 'Lịch sử dùng thuốc' })).toHaveCount(0)
+  await shot(doctor, '10-patient-history')
+  await doctor.goto(encounterUrl)
+  await expect(doctor.getByText(/J03 – Viêm amidan cấp/)).toBeVisible()
+  await expect(doctor.getByText(/Paracetamol/)).toBeVisible()
+  await doctor.goto(patientUrl)
   await doctor.getByRole('tab', { name: 'Thống kê' }).click()
   const stat = (label: string) => doctor.getByText(label, { exact: true }).locator('xpath=following-sibling::*[1]')
   await expect(stat('Số lượt khám')).toHaveText('1')

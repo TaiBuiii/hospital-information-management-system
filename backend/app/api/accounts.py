@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import or_, select
+from sqlalchemy import select
 
 from app.core.crud import Page, check_version, get_or_404, paginate
 from app.core.deps import DB, require
@@ -27,12 +27,10 @@ def _ensure_unique(db, username: str, exclude_id: int | None = None) -> None:
 
 @router.get("", response_model=Page[AccountOut])
 def list_accounts(
-    db: DB, _: Admin, q: str | None = None, role: Role | None = None, status: AccountStatus | None = None,
+    db: DB, _: Admin, role: Role | None = None, status: AccountStatus | None = None,
     page: int = 1, size: int = 20,
 ):
     stmt = select(Account).order_by(Account.id)
-    if q:
-        stmt = stmt.where(or_(Account.username.ilike(f"%{q}%"), Account.full_name.ilike(f"%{q}%")))
     if role:
         stmt = stmt.where(Account.role == role)
     if status:
@@ -76,10 +74,8 @@ def update_account(account_id: int, body: AccountUpdate, db: DB, admin: Admin):
     return acc
 
 
-def _set_status(db, acc_id: int, admin: Account, status: AccountStatus) -> Account:
+def _set_status(db, acc_id: int, status: AccountStatus) -> Account:
     acc = get_or_404(db, Account, acc_id, "Account")
-    if acc.id == admin.id:
-        raise conflict("CANNOT_LOCK_SELF", "You cannot lock your own account")
     if acc.status == status:
         return acc
     acc.status = status
@@ -90,8 +86,8 @@ def _set_status(db, acc_id: int, admin: Account, status: AccountStatus) -> Accou
 
 
 @router.post("/{account_id}/lock", response_model=AccountOut)
-def lock_account(account_id: int, db: DB, admin: Admin):
-    return _set_status(db, account_id, admin, AccountStatus.LOCKED)
+def lock_account(account_id: int, db: DB, _: Admin):
+    return _set_status(db, account_id, AccountStatus.LOCKED)
 
 
 

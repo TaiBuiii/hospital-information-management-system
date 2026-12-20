@@ -50,7 +50,7 @@ export default function App() {
         <Route path="/patients" element={<Guard perm="PATIENT_READ"><PatientsPage /></Guard>} />
         <Route path="/patients/:id" element={<Guard perm="PATIENT_READ"><PatientPage /></Guard>} />
         <Route path="/queue" element={<Guard perm="ENCOUNTER_READ"><QueuePage /></Guard>} />
-        <Route path="/encounters/:id" element={<Guard perm="CLINICAL_READ"><EncounterPage /></Guard>} />
+        <Route path="/encounters/:id" element={<Guard perm="VITALS_READ"><EncounterPage /></Guard>} />
         <Route path="/worklist" element={<Guard perm="ORDER_RECEIVE"><WorklistPage /></Guard>} />
         <Route path="/worklist/:id" element={<Guard perm="RESULT_WRITE"><OrderResultPage /></Guard>} />
         <Route path="/accounts" element={<Guard perm="ACCOUNT_MANAGE"><AccountsPage /></Guard>} />
