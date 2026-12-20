@@ -22,6 +22,7 @@ ROUTES = {
     ("post", "/api/accounts"): P.ACCOUNT_MANAGE,
     ("put", "/api/accounts/{account_id}"): P.ACCOUNT_MANAGE,
     ("post", "/api/accounts/{account_id}/lock"): P.ACCOUNT_MANAGE,
+    ("delete", "/api/accounts/{account_id}"): P.ACCOUNT_MANAGE,
     ("get", "/api/audit"): P.AUDIT_READ,
     ("get", "/api/catalog/departments"): P.CATALOG_READ,
     ("get", "/api/catalog/icd10"): P.CATALOG_READ,

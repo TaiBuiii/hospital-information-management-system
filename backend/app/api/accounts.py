@@ -101,7 +101,7 @@ def delete_own_account(account_id: int, db: DB, admin: Admin):
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise conflict("ACCOUNT_IN_USE", "This account is referenced by clinical records and cannot be deleted")
+        raise conflict("ACCOUNT_IN_USE", "This account is used by clinical records and cannot be deleted") from None
 
 
 
