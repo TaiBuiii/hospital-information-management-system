@@ -231,7 +231,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
   // ---------- patient: history and statistics (UC59–63) ----------
   await doctor.goto(patientUrl)
   await doctor.getByRole('tab', { name: 'Tiền sử' }).click()
-  await expect(doctor.getByText('Dị ứng: Penicillin')).toBeVisible()
+  await expect(row(doctor, 'Dị ứng Penicillin')).toBeVisible()
   await expect(doctor.getByRole('tab', { name: 'Lịch sử dùng thuốc' })).toHaveCount(0)
   await shot(doctor, '10-patient-history')
   await doctor.goto(encounterUrl)
