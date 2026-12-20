@@ -1,9 +1,8 @@
 import { ActionIcon, Badge, Button, Card, Grid, Group, Modal, NumberInput, Stack, Table, Text, TextInput, Textarea } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { useForm } from '@mantine/form'
-import { useDebouncedValue } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
-import { IconPlus, IconSearch, IconTrash } from '@tabler/icons-react'
+import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -87,21 +86,17 @@ export function PrescriptionList({ rows, onEdit, onCancel }: {
 export function PrescriptionPanel({ encounterId, editable }: { encounterId: number; editable: boolean }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState<Prescription | 'new' | null>(null)
-  const [search, setSearch] = useState('')
-  const [q] = useDebouncedValue(search, 250)
   const [on, setOn] = useState<string | null>(null)
   const cancel = useAction((id: number) => api.post(`/prescriptions/${id}/cancel`),
     { invalidate: [['rx'], ['record'], ['stats']] })
   const query = useQuery({
-    queryKey: ['rx', encounterId, q, on],
-    queryFn: () => api.get<Prescription[]>(`/encounters/${encounterId}/prescriptions`, { q, on: isoDate(on) }),
+    queryKey: ['rx', encounterId, on],
+    queryFn: () => api.get<Prescription[]>(`/encounters/${encounterId}/prescriptions`, { on: isoDate(on) }),
   })
   return (
     <Stack>
       <Group justify="space-between">
         <Group>
-          <TextInput size="xs" w={240} leftSection={<IconSearch size={14} />} placeholder={t('rx.searchDrug')}
-            value={search} onChange={(e) => setSearch(e.currentTarget.value)} />
           <DateInput size="xs" w={180} clearable valueFormat="DD/MM/YYYY" placeholder={t('rx.prescribedAt')}
             aria-label={t('rx.prescribedAt')} value={on} onChange={(v) => setOn(isoDate(v))} />
         </Group>

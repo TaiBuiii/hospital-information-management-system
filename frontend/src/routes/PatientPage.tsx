@@ -1,8 +1,6 @@
-import { Badge, Button, Card, Group, SimpleGrid, Stack, Table, Tabs, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Card, Group, SimpleGrid, Stack, Table, Tabs, Text, Title } from '@mantine/core'
 import { LineChart } from '@mantine/charts'
 import { DateInput } from '@mantine/dates'
-import { useDebouncedValue } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useState } from 'react'
@@ -73,13 +71,11 @@ function EncounterList({ patientId }: { patientId: number }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { can } = useAuth()
-  const [search, setSearch] = useState('')
-  const [q] = useDebouncedValue(search, 300)
   const [on, setOn] = useState<string | null>(null)
   const [editing, setEditing] = useState<Encounter | null>(null)
   const query = useQuery({
-    queryKey: ['encounters', 'patient', patientId, on, q],
-    queryFn: () => api.get<Page<Encounter>>('/encounters', { patient_id: patientId, on: isoDate(on), q, size: 200 }),
+    queryKey: ['encounters', 'patient', patientId, on],
+    queryFn: () => api.get<Page<Encounter>>('/encounters', { patient_id: patientId, on: isoDate(on), size: 200 }),
   })
   return (
     <Card withBorder>
@@ -91,14 +87,6 @@ function EncounterList({ patientId }: { patientId: number }) {
           clearable
           valueFormat="DD/MM/YYYY"
           w={160}
-        />
-        <TextInput
-          leftSection={<IconSearch size={16} />}
-          label={t('common.search')}
-          placeholder={t('encounter.searchHint')}
-          value={search}
-          onChange={(event) => setSearch(event.currentTarget.value)}
-          w={{ base: '100%', sm: 420 }}
         />
       </Group>
       {query.isLoading ? <Loading /> : !query.data?.items.length ? <Empty /> : (
