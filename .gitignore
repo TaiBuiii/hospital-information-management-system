@@ -21,3 +21,6 @@ docs/*.pdf
 
 # Supabase CLI cache
 supabase/.temp/
+
+# local debug output of automated runs
+.codex-e2e-debug/
