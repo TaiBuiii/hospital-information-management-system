@@ -237,6 +237,10 @@ const vi = {
     notStarted: 'Chưa bắt đầu khám. Bấm "Bắt đầu khám" để chỉnh sửa.',
   },
   soap: {
+    subjective: 'Chủ quan',
+    objective: 'Khách quan',
+    assessment: 'Đánh giá',
+    plan: 'Kế hoạch',
   },
   record: {
     encounters: 'Các lượt khám',

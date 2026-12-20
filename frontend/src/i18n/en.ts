@@ -239,6 +239,10 @@ const en: Dict = {
     notStarted: 'The exam has not started. Click "Start exam" to edit.',
   },
   soap: {
+    subjective: 'Subjective',
+    objective: 'Objective',
+    assessment: 'Assessment',
+    plan: 'Plan',
   },
   record: {
     encounters: 'Encounters',
