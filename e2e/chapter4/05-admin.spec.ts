@@ -108,7 +108,6 @@ tc({
   await api.post('/accounts', { username: ownName, full_name: 'Temporary Admin', role: 'ADMIN', password: 'matkhau1' })
   const admin = await app.login(ownName, 'matkhau1')
   await admin.getByRole('link', { name: 'Accounts' }).click()
-  await choose(admin, admin.getByPlaceholder('Role'), 'Administrator')
   const own = row(admin, ownName)
   await expect(own.getByRole('button', { name: 'Lock' })).toBeVisible()
   app.expectError('409 CANNOT_DEMOTE_SELF', '401 UNAUTHENTICATED')
