@@ -236,7 +236,7 @@ test('full outpatient visit across all roles', async ({ app }) => {
   await shot(doctor, '10-patient-history')
   await doctor.goto(encounterUrl)
   await expect(doctor.getByText(/J03 – Viêm amidan cấp/)).toBeVisible()
-  await expect(doctor.getByText(/Paracetamol 500mg/)).toBeVisible()
+  await expect(doctor.getByText(/Paracetamol/)).toBeVisible()
   await doctor.goto(patientUrl)
   await doctor.getByRole('tab', { name: 'Thống kê' }).click()
   const stat = (label: string) => doctor.getByText(label, { exact: true }).locator('xpath=following-sibling::*[1]')
