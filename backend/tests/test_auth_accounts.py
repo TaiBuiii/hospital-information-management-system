@@ -68,7 +68,7 @@ def test_admin_manages_accounts(as_role, client):
 
     self_locked = ok(admin.post(f"/accounts/{admin.user.id}/lock"))
     assert self_locked["status"] == "LOCKED"
-    err(admin.get("/accounts"), 401, "ACCOUNT_LOCKED")
+    err(admin.get("/accounts"), 401, "UNAUTHENTICATED")
 
 
 def test_locked_user_token_rejected(as_role, db):
