@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import { useAuth } from '../auth'
 import type { Account, Page, Role } from '../api/types'
 import { Empty, fieldErrors, fmtDate, Loading, notifyError, notifyOk, PageHeader, useAction } from '../components/common'
 import { DepartmentSelect } from '../components/pickers'
@@ -15,16 +14,12 @@ const ROLES: Role[] = ['ADMIN', 'RECEPTIONIST', 'NURSE', 'DOCTOR', 'PARACLINICAL
 
 export default function AccountsPage() {
   const { t } = useTranslation()
-  const { user, logout } = useAuth()
-  const [role, setRole] = useState<string | null>(null)
   const [editing, setEditing] = useState<Account | 'new' | null>(null)
   const query = useQuery({
-    queryKey: ['accounts', role],
-    queryFn: () => api.get<Page<Account>>('/accounts', { role, size: 200 }),
+    queryKey: ['accounts'],
+    queryFn: () => api.get<Page<Account>>('/accounts', { size: 200 }),
   })
   const lock = useAction((a: Account) => api.post(`/accounts/${a.id}/lock`), { invalidate: [['accounts']] })
-  // An administrator may delete only their own account, which also ends their session
-  const remove = useAction((a: Account) => api.del(`/accounts/${a.id}`), { success: false, onSuccess: logout })
 
   return (
     <>
@@ -32,10 +27,6 @@ export default function AccountsPage() {
         <Button leftSection={<IconPlus size={16} />} onClick={() => setEditing('new')}>{t('account.new')}</Button>
       </PageHeader>
       <Card withBorder>
-        <Group mb="md">
-          <Select placeholder={t('account.role')} clearable value={role} onChange={setRole} w={220}
-            data={ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
-        </Group>
         {query.isLoading ? (
           <Loading />
         ) : !query.data?.items.length ? (
@@ -84,18 +75,6 @@ export default function AccountsPage() {
                               onConfirm: () => lock.mutate(a),
                             })}>
                             {t('account.lock')}
-                          </Button>
-                        )}
-                        {a.id === user?.id && (
-                          <Button size="xs" variant="subtle" color="red"
-                            onClick={() => modals.openConfirmModal({
-                              title: t('account.deleteConfirm', { name: a.username }),
-                              children: <Text size="sm">{t('account.deleteWarn')}</Text>,
-                              labels: { confirm: t('common.confirm'), cancel: t('common.cancel') },
-                              confirmProps: { color: 'red' },
-                              onConfirm: () => remove.mutate(a),
-                            })}>
-                            {t('account.delete')}
                           </Button>
                         )}
                       </Group>
