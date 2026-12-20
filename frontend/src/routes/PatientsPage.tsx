@@ -108,7 +108,7 @@ export default function PatientsPage() {
       </Card>
       {creating && (
         <PatientFormModal opened onClose={() => setCreating(false)}
-          onSaved={(p) => can('ENCOUNTER_WRITE') && setRegistering(p)} />
+        />
       )}
       {registering && <RegisterEncounterModal patient={registering} onClose={() => setRegistering(null)} />}
     </>

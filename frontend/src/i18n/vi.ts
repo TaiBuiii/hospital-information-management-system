@@ -123,6 +123,7 @@ const vi = {
     list: 'Danh sách lượt khám',
     new: 'Tiếp đón mới',
     pickPatient: 'Tìm bệnh nhân đã có',
+    searchHint: 'Tìm theo mã lượt khám hoặc lý do khám',
   },
   vitals: {
     range: 'Trong khoảng {{min}}–{{max}}',
@@ -250,6 +251,12 @@ const vi = {
     overview: 'Tổng quan',
     locked: 'Hồ sơ đã hoàn tất và bị khóa. Chỉ bác sĩ phụ trách được chỉnh sửa.',
     notStarted: 'Chưa bắt đầu khám. Bấm "Bắt đầu khám" để chỉnh sửa.',
+  },
+  soap: {
+    subjective: 'S — Chủ quan',
+    objective: 'O — Khách quan',
+    assessment: 'A — Đánh giá',
+    plan: 'P — Kế hoạch',
   },
   record: {
     title: 'Bệnh án tổng hợp',

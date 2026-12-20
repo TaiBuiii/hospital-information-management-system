@@ -125,6 +125,7 @@ const en: Dict = {
     list: 'Encounters',
     new: 'New visit',
     pickPatient: 'Find an existing patient',
+    searchHint: 'Search by encounter code or chief complaint',
   },
   vitals: {
     range: 'Between {{min}} and {{max}}',
@@ -252,6 +253,12 @@ const en: Dict = {
     overview: 'Overview',
     locked: 'This record is completed and locked. Only the attending doctor can edit it.',
     notStarted: 'The exam has not started. Click "Start exam" to edit.',
+  },
+  soap: {
+    subjective: 'S — Subjective',
+    objective: 'O — Objective',
+    assessment: 'A — Assessment',
+    plan: 'P — Plan',
   },
   record: {
     title: 'Medical record',

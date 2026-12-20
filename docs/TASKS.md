@@ -81,7 +81,8 @@ R = xem, W = tạo/sửa.
 | Encounter | – | RW | R | R + bắt đầu khám | R (qua order) |
 | Vital signs | – | – | RW | R | – |
 | Medical history | – | – | RW | RW | – |
-| Examination, Diagnosis | – | – | R | RW | – |
+| Examination | – | – | – | RW | – |
+| Diagnosis | – | – | – | RW | – |
 | Prescription | – | – | – | RW | – |
 | Paraclinical order | – | – | – | RW | R + nhận order |
 | Lab/Imaging result | – | – | – | R | RW (đúng loại của mình) |
