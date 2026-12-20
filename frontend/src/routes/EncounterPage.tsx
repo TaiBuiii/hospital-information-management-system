@@ -1,4 +1,4 @@
-import { Alert, Anchor, Badge, Button, Card, Divider, Group, SimpleGrid, Stack, Tabs, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Button, Card, Group, Paper, SimpleGrid, Stack, Tabs, Text, ThemeIcon, Title } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import { IconLock } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -120,57 +120,65 @@ export default function EncounterPage() {
                 <Field label={t('encounter.doctor')}>{e.attending_doctor?.full_name ?? '—'}</Field>
               </SimpleGrid>
             </Card>
-            <Card withBorder>
+            <Card withBorder p={0}>
               <Stack gap={0}>
-                <SoapRow label="S">
-                  <Text size="sm">{e.chief_complaint}</Text>
+                <SoapRow letter="S" name={t('soap.subjective')} color="blue">
+                  <Text size="sm" fw={500}>{e.chief_complaint}</Text>
                 </SoapRow>
-                <Divider />
                 {can('VITALS_READ') && (
-                  <>
-                    <SoapRow label="O">
-                      {vitals.isLoading ? <Loading /> : latestVitals ? (
-                        <Stack gap={4}>
-                          <Group gap="xs" wrap="wrap">
-                            <Text size="sm">{fmtDateTime(latestVitals.measured_at)}</Text>
-                            <Text size="sm">{t('vitals.pulse')}: {latestVitals.pulse}</Text>
-                            <Text size="sm">{t('vitals.bp')}: {latestVitals.systolic_bp}/{latestVitals.diastolic_bp}</Text>
-                            <Text size="sm">{t('vitals.temperature')}: {latestVitals.temperature}</Text>
-                            <Text size="sm">{t('vitals.respiratoryRate')}: {latestVitals.respiratory_rate}</Text>
-                            <Text size="sm">{t('vitals.height')}: {latestVitals.height_cm}</Text>
-                            <Text size="sm">{t('vitals.weight')}: {latestVitals.weight_kg}</Text>
-                            {latestVitals.spo2 != null && <Text size="sm">{t('vitals.spo2')}: {latestVitals.spo2}</Text>}
-                            <Text size="sm">{t('vitals.bmi')}: {latestVitals.bmi}</Text>
-                          </Group>
-                        </Stack>
-                      ) : <Text size="sm" c="dimmed">—</Text>}
-                    </SoapRow>
-                    <Divider />
-                  </>
+                  <SoapRow letter="O" name={t('soap.objective')} color="teal">
+                    {vitals.isLoading ? <Loading /> : latestVitals ? (
+                      <Stack gap="xs">
+                        <Text size="xs" c="dimmed">{t('vitals.measuredAt')}: {fmtDateTime(latestVitals.measured_at)}</Text>
+                        <SimpleGrid cols={{ base: 2, xs: 3, md: 5, xl: 9 }} spacing="xs">
+                          {([
+                            [t('vitals.pulse'), latestVitals.pulse],
+                            [t('vitals.bp'), `${latestVitals.systolic_bp}/${latestVitals.diastolic_bp}`],
+                            [t('vitals.temperature'), latestVitals.temperature],
+                            [t('vitals.respiratoryRate'), latestVitals.respiratory_rate],
+                            [t('vitals.height'), latestVitals.height_cm],
+                            [t('vitals.weight'), latestVitals.weight_kg],
+                            ...(latestVitals.spo2 != null ? [[t('vitals.spo2'), latestVitals.spo2]] : []),
+                            [t('vitals.bmi'), latestVitals.bmi],
+                          ] as [string, string | number][]).map(([label, value]) => (
+                            <Paper key={label} bg="gray.0" px="sm" py={6} radius="md">
+                              <Text size="xs" c="dimmed" lh={1.3}>{label}</Text>
+                              <Text size="sm" fw={600}>{value}</Text>
+                            </Paper>
+                          ))}
+                        </SimpleGrid>
+                      </Stack>
+                    ) : <Text size="sm" c="dimmed">—</Text>}
+                  </SoapRow>
                 )}
                 {can('DIAGNOSIS_READ') && (
-                  <>
-                    <SoapRow label="A">
-                      {diagnoses.isLoading ? <Loading /> : diagnoses.data?.length ? (
-                        <Stack gap={2}>
-                          {diagnoses.data.map((d) => (
-                            <Text size="sm" key={d.id}>
-                              {d.is_primary ? '★ ' : ''}{icdName(d, i18n.language)} ({t(`diagnosis.${d.type}`)})
+                  <SoapRow letter="A" name={t('soap.assessment')} color="orange">
+                    {diagnoses.isLoading ? <Loading /> : diagnoses.data?.length ? (
+                      <Stack gap={6}>
+                        {diagnoses.data.map((d) => (
+                          <Group key={d.id} gap="xs" align="center">
+                            <Text size="sm" fw={d.is_primary ? 600 : 400}>
+                              {d.is_primary ? '★ ' : ''}{icdName(d, i18n.language)}
                             </Text>
-                          ))}
-                        </Stack>
-                      ) : <Text size="sm" c="dimmed">—</Text>}
-                    </SoapRow>
-                    <Divider />
-                  </>
+                            <Badge size="sm" variant="light" color={d.type === 'FINAL' ? 'teal' : 'yellow'}>
+                              {t(`diagnosis.${d.type}`)}
+                            </Badge>
+                          </Group>
+                        ))}
+                      </Stack>
+                    ) : <Text size="sm" c="dimmed">—</Text>}
+                  </SoapRow>
                 )}
                 {(can('ORDER_READ') || can('RX_READ') || can('DISPOSITION_READ')) && (
-                  <SoapRow label="P">
+                  <SoapRow letter="P" name={t('soap.plan')} color="grape">
                     {orders.isLoading || prescriptions.isLoading || dispositions.isLoading ? <Loading /> : (
-                      <Stack gap={4}>
-                        {orders.data?.length ? <Text size="sm">{orders.data.map((o) => `${o.service.name} (${t(`orderStatus.${o.status}`)})`).join(' · ')}</Text> : null}
-                        {prescriptions.data?.length ? <Text size="sm">{prescriptions.data.flatMap((p) => p.items.map((item) => item.drug.name)).join(' · ')}</Text> : null}
-                        {dispositions.data?.length ? <Text size="sm">{dispositions.data.map((d) => t(`disposition.${d.type}`)).join(' · ')}</Text> : null}
+                      <Stack gap="sm">
+                        <PlanGroup title={t('order.title')} color="blue"
+                          items={(orders.data ?? []).map((o) => `${o.service.name} (${t(`orderStatus.${o.status}`)})`)} />
+                        <PlanGroup title={t('rx.title')} color="grape"
+                          items={(prescriptions.data ?? []).flatMap((p) => p.items.map((item) => item.drug.name))} />
+                        <PlanGroup title={t('disposition.title')} color="teal"
+                          items={(dispositions.data ?? []).map((d) => t(`disposition.${d.type}`))} />
                         {!orders.data?.length && !prescriptions.data?.length && !dispositions.data?.length && (
                           <Text size="sm" c="dimmed">—</Text>
                         )}
@@ -227,11 +235,31 @@ export default function EncounterPage() {
   )
 }
 
-function SoapRow({ label, children }: { label: string; children: ReactNode }) {
+function SoapRow({ letter, name, color, children }: { letter: string; name: string; color: string; children: ReactNode }) {
   return (
-    <Group gap="md" align="flex-start" wrap="nowrap" py="sm">
-      <Badge size="sm" variant="light" w={28}>{label}</Badge>
+    <Group gap="md" align="flex-start" wrap="nowrap" px="md" py="md"
+      style={{ borderTop: letter === 'S' ? undefined : '1px solid var(--mantine-color-gray-2)' }}>
+      <Stack gap={4} align="center" w={72} style={{ flexShrink: 0 }}>
+        <ThemeIcon size={32} radius="xl" variant="light" color={color}>
+          <Text fw={700} size="sm">{letter}</Text>
+        </ThemeIcon>
+        <Text size="xs" c="dimmed" ta="center" lh={1.2}>{name}</Text>
+      </Stack>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
     </Group>
+  )
+}
+
+function PlanGroup({ title, color, items }: { title: string; color: string; items: string[] }) {
+  if (!items.length) return null
+  return (
+    <div>
+      <Text size="xs" c="dimmed" fw={600} mb={4}>{title}</Text>
+      <Group gap={6}>
+        {items.map((item, i) => (
+          <Badge key={`${item}-${i}`} variant="light" color={color} size="md" tt="none" fw={500}>{item}</Badge>
+        ))}
+      </Group>
+    </div>
   )
 }
