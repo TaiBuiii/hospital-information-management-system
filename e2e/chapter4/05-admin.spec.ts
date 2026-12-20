@@ -101,12 +101,17 @@ tc({
   id: 'TC-ACC-04', uc: 'UC49, UC50', title: 'An administrator can lock their own account but cannot demote it',
   input: 'Admin opens the own row; tries to change the own role to Doctor',
   expected: 'The own row has a Lock button; 409 CANNOT_DEMOTE_SELF prevents role change; confirming Lock signs the admin out.',
-}, async ({ app, actual }) => {
-  const admin = await app.login('admin', 'admin123')
+}, async ({ app, baseURL, actual }) => {
+  // Locking is final and `admin` is shared by every other test, so a throw-away administrator does it.
+  const ownName = `dd_${uniqueName().toLowerCase()}`
+  const api = await apiAs(baseURL!, 'admin', 'admin123')
+  await api.post('/accounts', { username: ownName, full_name: 'Temporary Admin', role: 'ADMIN', password: 'matkhau1' })
+  const admin = await app.login(ownName, 'matkhau1')
   await admin.getByRole('link', { name: 'Accounts' }).click()
-  const own = admin.locator('tbody tr').filter({ has: admin.getByRole('cell', { name: 'admin', exact: true }) })
+  await choose(admin, admin.getByPlaceholder('Role'), 'Administrator')
+  const own = row(admin, ownName)
   await expect(own.getByRole('button', { name: 'Lock' })).toBeVisible()
-  app.expectError('409 CANNOT_DEMOTE_SELF')
+  app.expectError('409 CANNOT_DEMOTE_SELF', '401 UNAUTHENTICATED')
   await own.getByRole('button', { name: 'Edit' }).click()
   const edit = dialog(admin, 'Edit account')
   await choose(admin, textbox(edit, 'Role'), 'Doctor')
@@ -114,7 +119,7 @@ tc({
   await expect(admin.getByText('You cannot change your own role')).toBeVisible()
   await edit.getByRole('button', { name: 'Cancel' }).click()
   await own.getByRole('button', { name: 'Lock' }).click()
-  await confirmModal(admin, 'Lock account admin?')
+  await confirmModal(admin, `Lock account ${ownName}?`)
   await expect(admin.getByRole('button', { name: 'Sign in' })).toBeVisible()
   actual('The admin cannot change their own role, but can confirm self-lock and is returned to the sign-in screen.')
 })
